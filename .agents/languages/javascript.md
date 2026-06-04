@@ -1,25 +1,25 @@
-# JavaScript And TypeScript
+# JavaScript 与 TypeScript
 
-Load this file when changing `javascript/`.
+在修改 `javascript/` 时加载此文件。
 
-## Rules
+## 规则
 
-- Run JavaScript and TypeScript commands from within `javascript/`.
-- This implementation uses npm or yarn for package management.
-- IDL Jest tests should stay local to generated-code construction and local `Fory` serialize/deserialize assertions. Java-driven peer orchestration belongs in the existing integration harness.
-- Language peer entrypoints under `integration_tests/idl_tests` should mirror existing peers and validate semantic equality, not just deserialize and reserialize bytes.
-- Preserve generated serializer hot paths that bind writer, reader, ref, resolver, and metadata locals in outer closures; do not replace them with per-call context lookups without a measured reason.
-- Runtime value carriers such as decimal or reduced-precision numeric types belong under the core `types/` ownership boundary, with imports, exports, and codegen externals updated together.
-- Keep `TypeInfo` as schema metadata. Compatibility-sensitive decisions belong on `TypeResolver` or explicit operations, not as retained resolver state on metadata objects.
-- Normalize optional boolean config values at config construction; do not carry `null` through runtime paths when it means `false`.
+- JavaScript 与 TypeScript 命令在 `javascript/` 目录内运行。
+- 该实现使用 npm 或 yarn 进行包管理。
+- IDL Jest 测试应当局限于生成代码的构造以及本地的 `Fory` 序列化/反序列化断言。Java 驱动的跨语言对端编排应放在已有的集成测试框架中。
+- `integration_tests/idl_tests` 下的各语言对端入口应与现有对端保持一致，并验证语义相等性，而不仅仅是反序列化再重新序列化字节。
+- 保留绑定 writer、reader、ref、resolver 和 metadata 局部变量在外层闭包中的生成式序列化器热路径；在没有可度量的理由之前，不要将其替换为每次调用都查找上下文。
+- 运行时值载体（例如 decimal 或精度缩减的数值类型）归属于核心 `types/` 的所有权边界，并需同步更新 imports、exports 与 codegen externals。
+- 将 `TypeInfo` 保持为 schema 元数据。对兼容性敏感的决策应归属于 `TypeResolver` 或显式操作，而不是作为保留在元数据对象上的 resolver 状态。
+- 在 config 构造时对可选 boolean 类型的配置值进行归一化；不要在运行时路径中携带表示 `false` 的 `null`。
 
-## Commands
+## 命令
 
 ```bash
-# Install dependencies
+# 安装依赖
 npm install
 
-# Run tests
+# 运行测试
 node ./node_modules/.bin/jest --ci --reporters=default --reporters=jest-junit
 
 # Lint TypeScript

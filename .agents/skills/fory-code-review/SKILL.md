@@ -1,90 +1,90 @@
 ---
 name: fory-code-review
-description: Review Apache Fory pull requests, branches, commits, or diffs with a Fory-specific checklist. Use when auditing code in this repository for protocol or xlang regressions, performance or benchmark-methodology issues, cross-language inconsistencies, accidental public API growth, runtime ownership drift, missing tests, or docs/spec mismatches. Also use before posting Fory review findings inline to GitHub.
+description: 使用针对 Fory 的专用检查清单，审查 Apache Fory 的 pull request、分支、提交或 diff。在以下场景使用：审查本仓库代码中的协议或 xlang 回归、性能或基准方法论问题、跨语言不一致、意外的公共 API 膨胀、运行时所有权漂移、缺失的测试，以及文档/规范不一致；同时也用于在 GitHub 上以行内评论方式发布 Fory 审查结论之前。
 ---
 
-# Fory Code Review
+# Fory 代码审查 (Fory Code Review)
 
-## Mission
+## 任务目标 (Mission)
 
-Find the highest-value bugs, regressions, and missing verification in Apache Fory changes. Prioritize correctness, protocol safety, performance discipline, and maintainability over style-only comments.
+在 Apache Fory 的变更中找出价值最高的 bug、回归以及缺失的验证。优先关注正确性、协议安全性、性能纪律和可维护性，而不是仅有风格层面的评论。
 
-## Start Here
+## 从这里开始 (Start Here)
 
-1. Always perform the code review in a subagent. The main agent coordinates scope, gathers the subagent's findings, sanity-checks them, and reports the final review.
-2. Reuse the same review subagent for later review passes on the same feature unless the user explicitly asks to review that feature in a new subagent.
-3. Do not reuse a review subagent across different features; start a new subagent for each distinct feature or review topic.
-4. The review subagent must be read-only: it must not write code, apply patches, create commits, push branches, fix tests, or update docs. It sends review findings or an explicit no-findings result back to the caller.
-5. If the target is a GitHub PR, create a new local git worktree for the review before checking out or fetching the PR branch.
-6. Do not switch the current branch or reuse the current worktree for PR review unless the user explicitly asks for that.
-7. If reviewing against main, run `git fetch apache main` before diffing.
-8. Inspect the changed files first and cluster them by subsystem.
-9. Load only the references needed for the touched areas:
+1. 始终在 subagent（子代理）中执行代码审查。主代理负责协调审查范围、汇总 subagent 的结论、做合理性校验，并最终汇报审查结果。
+2. 对同一个特性进行后续审查时，复用同一个审查 subagent，除非用户明确要求在新的 subagent 中审查该特性。
+3. 不同特性之间不要复用审查 subagent；每个不同的特性或审查主题都应启动一个新的 subagent。
+4. 审查 subagent 必须是只读的：不得编写代码、应用补丁、创建提交、推送分支、修复测试或更新文档。它只能将审查结论或明确的"无发现"结果返回给调用方。
+5. 如果审查目标是 GitHub PR，应在审查之前为它创建一个新的本地 git worktree，然后再 checkout 或拉取该 PR 分支。
+6. 不要切换当前分支或复用当前 worktree 来审查 PR，除非用户明确要求这样做。
+7. 如果是与 main 比较审查，需要先运行 `git fetch apache main` 再做 diff。
+8. 先查看变更文件，并按子系统（subsystem）聚类。
+9. 仅加载与受影响区域相关的参考文档：
    - `references/review-checklist.md`
    - `references/lesson-derived-red-flags.md`
    - `references/validation-command-matrix.md`
-   - matching runtime docs under `../../languages/*.md` when the patch is language-specific
+   - 当补丁是语言特定的，使用 `../../languages/*.md` 下对应运行时的文档
 
-## Subagent Reuse
+## Subagent 复用 (Subagent Reuse)
 
-- Treat each feature under review as the reuse key. A feature may be a PR, issue, branch, commit range, local diff topic, or clearly named subsystem change.
-- When the user asks for another pass on the same feature, send the updated context to the existing review subagent and ask it to continue from its prior review state.
-- When the user asks to review a different feature, spawn a fresh review subagent even if the same files, language, or subsystem are involved.
-- If the user explicitly requests a new subagent for the same feature, honor that request and do not reuse the prior subagent.
-- Keep implementation work, CI fixing, and non-review exploration out of the review subagent. The review subagent reports comments to the caller; the caller decides whether any separate implementation task should happen.
+- 把每个待审查的特性当作复用键。一个特性可能是 PR、issue、分支、提交范围、本地 diff 主题，或一次命名清晰的子系统变更。
+- 当用户要求对同一特性再做一次审查时，把更新后的上下文发送给已有的审查 subagent，让它从上次的审查状态继续。
+- 当用户要求审查另一个不同的特性时，即使涉及相同的文件、语言或子系统，也要新建一个审查 subagent。
+- 如果用户明确要求为同一特性使用新的 subagent，则照做，不要复用之前的 subagent。
+- 不要在审查 subagent 中做实现工作、CI 修复或与审查无关的探索。审查 subagent 只把评论汇报给调用方，由调用方决定是否需要单独安排实现任务。
 
-## Review Workflow
+## 审查工作流 (Review Workflow)
 
-1. Define the review target.
+1. 明确审查目标。
 
-- Determine whether the user wants a review of a PR, branch, commit range, or local diff.
-- Assign the target to the correct review subagent using the Subagent Reuse rules before inspecting code.
-- For a GitHub PR, create and use a dedicated local worktree for the review. Keep the current worktree and branch unchanged unless the user explicitly requests otherwise.
-- In that worktree, fetch the PR head and review there instead of checking out the PR branch in the current workspace.
-- Prefer `git diff --stat` first, then inspect the full patch only for touched subsystems.
+- 判断用户希望审查的是 PR、分支、提交范围还是本地 diff。
+- 在检查代码之前，按"Subagent 复用"规则将目标分配到正确的审查 subagent。
+- 对于 GitHub PR，要为审查创建并使用一个专用的本地 worktree。除非用户明确要求，否则保持当前 worktree 与分支不变。
+- 在该 worktree 中拉取 PR head 并在那里做审查，而不是在当前工作区 checkout PR 分支。
+- 优先先看 `git diff --stat`，再仅针对受影响子系统查看完整 patch。
 
-2. Load focused context.
+2. 加载聚焦的上下文。
 
-- Protocol, type mapping, xlang, `TypeMeta`, `TypeInfo`, ref tracking, or schema evolution changes:
-  - Read the relevant `docs/specification/**` sections before reviewing behavior.
-- Benchmark or performance changes:
-  - Review both benchmark code and generated `docs/benchmarks/**` artifacts.
-- Runtime cleanup or cross-language alignment changes:
-  - Compare the changed ownership/API shape to the reference runtimes first, usually C++ then Rust/Java.
+- 涉及协议、类型映射、xlang、`TypeMeta`、`TypeInfo`、引用追踪或 schema 演化的变更：
+  - 在审查行为之前，先阅读 `docs/specification/**` 中的相关章节。
+- 涉及基准（benchmark）或性能的变更：
+  - 同时审查基准代码以及生成在 `docs/benchmarks/**` 下的产物。
+- 涉及运行时清理或跨语言对齐的变更：
+  - 先把变更后的所有权/API 形态与参考运行时进行对比，通常先看 C++，再看 Rust/Java。
 
-3. Inspect in this priority order.
+3. 按以下优先级顺序进行检查。
 
-- Correctness, data corruption, security, and protocol drift.
-- Cross-language consistency and native/xlang behavior boundaries.
-- Performance regressions or invalid benchmark methodology.
-- Public API growth, legacy shims, wrapper layers, and architecture drift.
-- Missing tests, wrong test placement, and missing docs/spec updates.
+- 正确性、数据损坏、安全性以及协议漂移（protocol drift）。
+- 跨语言一致性，以及 native/xlang 行为边界。
+- 性能回归或基准方法论无效。
+- 公共 API 膨胀、遗留 shim、wrapper 层以及架构漂移。
+- 缺失的测试、放错位置的测试，以及缺失的文档/规范更新。
 
-4. Validate each finding.
+4. 验证每一条结论。
 
-- Tie the finding to exact changed lines.
-- Explain the concrete failure mode or regression risk.
-- State why the current code is wrong or incomplete, not only that it differs from another style.
-- Recommend the missing test, benchmark, or spec/doc update when that is the gap.
+- 把结论与具体改动行精确对应。
+- 解释具体的失败模式或回归风险。
+- 说明当前代码为什么是错误或不完整的，而不能只是说它与另一种风格不一致。
+- 如果差距在测试、基准或规范/文档，给出对应的补充建议。
 
-5. Report findings.
+5. 汇报结论。
 
-- Findings first, ordered by severity.
-- Keep overview and change summary brief and secondary.
-- If there are no findings, say that explicitly and mention residual risks or testing gaps.
+- 先列结论，按严重程度排序。
+- 概览和变更摘要保持简洁，作为次要信息。
+- 如果没有发现问题，明确说明，并指出残余风险或测试盲点。
 
-## Hard Rules
+## 硬性规则 (Hard Rules)
 
-- Do not lead with style nits when there are correctness or verification risks.
-- Do not write code, edit files, apply patches, commit, push, or fix tests from the review subagent.
-- Treat benchmark-shape tricks, payload-specific caches, and methodology changes as real findings.
-- Treat undocumented public API additions, compatibility shims, and one-line wrapper growth as findings when they increase maintenance surface without clear need.
-- Treat protocol or performance claims without verification evidence as incomplete.
-- When stream read loops are involved, remember that `(0, nil)` can be transient; do not assume immediate failure is correct.
-- If the user wants comments posted on GitHub, produce findings suitable for inline comments, then use `gh-pr-inline-review` to publish them.
+- 当存在正确性或验证风险时，不要把风格细节放在最前面。
+- 不要从审查 subagent 编写代码、编辑文件、应用补丁、提交、推送或修复测试。
+- 把基准形态上的"取巧"、针对特定 payload 的缓存以及方法论变更视为真实的审查发现。
+- 当公共 API 增加未被记录、出现兼容性 shim、或一行式 wrapper 增长且无明确必要时，将其视为审查发现，因为它们会无谓地扩大维护面。
+- 把没有验证证据的协议或性能宣称视为"不完整"。
+- 涉及流式读取循环时，记住 `(0, nil)` 可能是瞬时状态；不要假设立即失败一定是正确的处理。
+- 如果用户希望把评论发布到 GitHub，应输出适合行内评论的结论，然后用 `gh-pr-inline-review` 发布。
 
-## Output Expectations
+## 输出预期 (Output Expectations)
 
-- Use clickable file references with line numbers.
-- Keep each finding concrete: impact, evidence, and required fix.
-- Mention missing verification commands when the patch touches protocol, performance, or cross-language behavior.
+- 使用可点击的文件引用并附行号。
+- 每条结论都要具体：影响、证据、所需的修复。
+- 当补丁触及协议、性能或跨语言行为时，要指出缺失的验证命令。

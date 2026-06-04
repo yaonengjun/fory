@@ -1,21 +1,21 @@
 # Scala
 
-Load this file when changing `scala/`.
+修改 `scala/` 时加载本文件。
 
-## Rules
+## 规则
 
-- Run Scala commands from within `scala/`.
-- Scala serializers build on the Java implementation. If Java changed and the updated Java artifacts are not installed yet, run `cd ../java && mvn -T16 install -DskipTests` first.
+- 在 `scala/` 目录内运行 Scala 命令。
+- Scala 序列化器构建于 Java 实现之上。如果 Java 已发生改动且更新后的 Java 构件尚未安装，请先运行 `cd ../java && mvn -T16 install -DskipTests`。
 
-## Commands
+## 命令
 
 ```bash
-# Compile
+# 编译
 sbt compile
 
-# Run tests
+# 运行测试
 sbt test
 
-# Format code
+# 格式化代码
 sbt scalafmt
 ```

@@ -1,63 +1,63 @@
-# Workflow Checklist
+# 工作流检查清单（Workflow Checklist）
 
-## 1) Intake
+## 1) 需求接收（Intake）
 
-- Capture exact user objective and KPI.
-- Capture explicit bans and constraints.
-- Capture reference commit(s), if provided.
-- Confirm target implementation language and benchmark command.
+- 捕获用户的精确目标与 KPI。
+- 捕获明确的禁令与约束。
+- 如有提供，捕获参考提交（reference commit）。
+- 确认目标实现语言与基准测试命令。
 
-## 2) Context Loading
+## 2) 上下文加载（Context Loading）
 
-- Read `tasks/perf_optimization_rounds.md` for prior attempts and measured outcomes.
-- Read `tasks/lessons.md` for repeated failure patterns and guardrails.
-- Read relevant spec docs under `docs/specification/` before touching protocol-adjacent code.
+- 阅读 `tasks/perf_optimization_rounds.md`，了解既往尝试与实测结果。
+- 阅读 `tasks/lessons.md`，了解反复出现的失败模式与护栏规则。
+- 在触及与协议相关的代码之前，阅读 `docs/specification/` 下的相关规范文档。
 
-## 3) Baseline
+## 3) 基线（Baseline）
 
-- Benchmark current `HEAD` first.
-- Benchmark the requested reference commit once and persist numbers in a baseline file.
-- Use identical command, duration, and machine state for comparisons.
-- Run only one benchmark process at a time; never overlap benchmark commands.
+- 先对当前 `HEAD` 进行基准测试。
+- 对用户请求的参考提交进行一次基准测试，并把数据持久化到基线文件中。
+- 比较时使用相同的命令、时长与机器状态。
+- 同一时刻仅运行一个基准测试进程；绝不并行运行基准测试命令。
 
-## 4) Profiling
+## 4) 性能剖析（Profiling）
 
-- Profile the exact bottleneck benchmark (not a proxy test).
-- Attribute top cost buckets to concrete code paths.
-- Write one hypothesis tied to one measurable bottleneck.
+- 针对真正的瓶颈基准（不是代理测试）进行性能剖析。
+- 将主要开销桶归因到具体的代码路径。
+- 写下一个绑定到一个可度量瓶颈的假设。
 
-## 5) Round Execution
+## 5) 轮次执行（Round Execution）
 
-- Implement one focused change.
-- Keep protocol bytes and semantics unchanged unless explicitly requested.
-- Keep API surface minimal and internal-first; avoid adding new public APIs unless explicitly required.
-- Remove touched legacy/dead code and stale docs instead of preserving compatibility scaffolding in perf rounds.
-- Run local build/test/lint for the touched language.
-- Run targeted benchmark sequentially (at least 2 runs).
-- Run one short full-suite sanity benchmark.
-- Keep or revert based on measured data.
-- Append full round entry to `tasks/perf_optimization_rounds.md`.
+- 实施一次聚焦的变更。
+- 除非明确请求，否则保持协议字节与语义不变。
+- 保持 API 表面最小化且优先内部化；除非明确要求，否则不要新增公共 API。
+- 在性能轮次中，移除被触及的遗留/死代码及过时文档，而不是保留兼容性支架。
+- 针对被触及的语言运行本地 build/test/lint。
+- 顺序运行目标基准测试（至少 2 次）。
+- 运行一次较短的全套健全性基准测试。
+- 基于实测数据决定保留或回退。
+- 向 `tasks/perf_optimization_rounds.md` 追加完整的轮次记录。
 
-## 6) Finalization
+## 6) 收尾（Finalization）
 
-- Summarize before/after with exact commands.
-- State kept/reverted rounds and rationale.
-- List residual risks and follow-up rounds if target is not met.
+- 用精确的命令汇总改动前/后情况。
+- 说明保留/回退的轮次及其理由。
+- 列出残留风险，以及目标未达成时的后续轮次。
 
-## Stop And Re-Plan Triggers
+## 停下并重新规划的触发条件（Stop And Re-Plan Triggers）
 
-- Results are non-deterministic across repeated sequential runs.
-- Profile findings do not match expected bottleneck after a code change.
-- Proposed fix requires violating user constraints or protocol semantics.
-- Workspace state changed unexpectedly (reset/rebase/checkout); re-check `HEAD`.
-- Improvement is within noise but complexity increased.
+- 在重复的顺序运行中，结果是非确定性的。
+- 在代码变更之后，性能剖析的发现与预期瓶颈不符。
+- 拟议的修复需要违反用户约束或协议语义。
+- 工作区状态意外变化（reset/rebase/checkout）；重新核对 `HEAD`。
+- 提升处于噪声范围内但复杂度已经增加。
 
-## Anti-Patterns To Reject
+## 应拒绝的反模式（Anti-Patterns To Reject）
 
-- Benchmark-only hacks (payload identity cache, intern-bytes tricks, hardcoded fixture paths).
-- Protocol changes to manufacture benchmark wins.
-- Reintroducing removed API surface against explicit direction.
-- Adding new public "performance" APIs that expose benchmark-driven shortcuts.
-- Preserving dead/legacy code/docs after optimization refactors.
-- Parallel before/after benchmarking on one machine.
-- Keeping speculative complexity without repeatable gains.
+- 仅对基准测试生效的 hack（payload 身份缓存、intern-bytes 技巧、硬编码 fixture 路径）。
+- 通过修改协议来制造基准测试胜绩。
+- 在明确反对的情况下重新引入已移除的 API 面。
+- 添加暴露由基准驱动捷径的新公共"性能"API。
+- 在优化重构之后保留死亡/遗留代码或文档。
+- 在同一台机器上并行进行改动前/后基准测试。
+- 没有可重复收益却保留了推测性的复杂度。

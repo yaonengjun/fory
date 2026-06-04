@@ -1,18 +1,18 @@
 # Kotlin
 
-Load this file when changing `kotlin/`.
+修改 `kotlin/` 时加载本文件。
 
-## Rules
+## 规则
 
-- Run Kotlin Maven commands from within `kotlin/`.
-- Kotlin serializers build on the Java implementation. If Java changed and the updated Java artifacts are not installed yet, run `cd ../java && mvn -T16 install -DskipTests` first.
+- 在 `kotlin/` 目录内运行 Kotlin Maven 命令。
+- Kotlin 序列化器构建于 Java 实现之上。如果 Java 已发生改动且更新后的 Java 构件尚未安装，请先运行 `cd ../java && mvn -T16 install -DskipTests`。
 
-## Commands
+## 命令
 
 ```bash
-# Build
+# 构建
 mvn clean package
 
-# Run tests
+# 运行测试
 mvn test
 ```

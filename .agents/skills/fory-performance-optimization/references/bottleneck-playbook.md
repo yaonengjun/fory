@@ -1,142 +1,142 @@
-# Bottleneck Playbook
+# 瓶颈处置手册（Bottleneck Playbook）
 
-## 1) Dispatch And Runtime Bookkeeping
+## 1) 分派与运行时簿记（Dispatch And Runtime Bookkeeping）
 
-Symptoms:
+症状：
 
-- High samples in runtime access/exclusivity or witness dispatch bookkeeping.
+- 运行时访问/独占性检查或 witness 分派簿记上采样占比较高。
 
-Actions:
+行动：
 
-- Reduce repeated mutable accesses in tight loops.
-- Collapse helper layering on hot paths.
-- Move costly work from per-field/per-element paths to one-time setup.
-- Prefer concrete/local cursor mutation in critical loops.
+- 减少紧凑循环（tight loops）中重复的可变访问。
+- 在热路径上折叠（collapse）辅助方法的层级。
+- 将代价高的工作从按字段/按元素的路径迁移到一次性的初始化阶段。
+- 在关键循环中优先使用具体/本地游标（local cursor）的可变操作。
 
-Avoid:
+避免：
 
-- API splits that add extra existential/cross-protocol dispatch in hottest generic paths.
+- 在最热的泛型路径上增加额外存在性（existential）/跨协议分派的 API 拆分。
 
-## 2) Buffer Growth And Materialization
+## 2) 缓冲区增长与物化（Buffer Growth And Materialization）
 
-Symptoms:
+症状：
 
-- High time in allocation, copy, or final materialization to output buffers.
+- 在分配、拷贝或最终物化到输出缓冲区上花费时间过多。
 
-Actions:
+行动：
 
-- Grow once for max possible bytes when encoding variable-width fields.
-- Use local write cursor and commit once.
-- Keep copy boundaries explicit and minimize conversion churn.
+- 编码变长字段时，一次性按可能的最大字节数增长。
+- 使用本地写游标，最后一次性提交。
+- 保持拷贝边界明确，最小化转换抖动（conversion churn）。
 
-Avoid:
+避免：
 
-- Rewrites that increase allocation count or add copy steps despite lower-level pointer usage.
+- 即便使用了更底层的指针，仍增加分配次数或额外拷贝步骤的重写方案。
 
-## 3) Varint Encode/Decode Overhead
+## 3) Varint 编解码开销（Varint Encode/Decode Overhead）
 
-Symptoms:
+症状：
 
-- Repeated size prepass plus repeated encode work for the same value.
-- Slow varint branches dominating primitive-heavy structs.
+- 对同一个值反复进行尺寸预算（size prepass）并重复编码。
+- varint 慢分支在以原生类型为主的 struct 中占主导。
 
-Actions:
+行动：
 
-- Remove value-dependent prepass when safe by reserving maximum bytes.
-- Use packed/loop-based slow paths where appropriate.
-- Keep exact writer-index commit after block write.
+- 在安全的前提下，通过预留最大字节数来移除依赖值的预算阶段。
+- 在适当场合使用 packed/基于循环的慢路径。
+- 在块写入之后保持精确的 writer-index 提交。
 
-Avoid:
+避免：
 
-- Double-checking varint widths per field when one max-size reservation can cover the block.
+- 每个字段都重复检查 varint 宽度——一次最大尺寸预留即可覆盖整个块。
 
-## 4) Type Resolver And Metadata Path
+## 4) 类型解析器与元数据路径（Type Resolver And Metadata Path）
 
-Symptoms:
+症状：
 
-- Heavy cost in compatible type-info lookup, parsing, or temporary wrappers.
+- 兼容型类型信息查找、解析或临时包装器（temporary wrapper）开销过高。
 
-Actions:
+行动：
 
-- Keep canonical type info ownership in resolver/context aligned with reference runtimes.
-- Cache by stable protocol keys (for example, headers), not benchmark payload identity.
-- Reduce redundant wrappers and duplicated metadata ownership.
+- 在解析器/上下文中保持规范的（canonical）类型信息所有权，与参考运行时对齐。
+- 以稳定的协议键（例如头部）作为缓存键，而非以基准测试 payload 身份作键。
+- 减少冗余包装器与重复的元数据所有权。
 
-Avoid:
+避免：
 
-- Side caches that leak abstractions to callsites (`push/pop/clear` bookkeeping in user-facing flow).
+- 将抽象泄漏到调用点的边路缓存（在用户可见的流程中出现 `push/pop/clear` 簿记）。
 
-## 5) Context Reset And Map/Array Maintenance
+## 5) 上下文重置与 Map/Array 维护（Context Reset And Map/Array Maintenance）
 
-Symptoms:
+症状：
 
-- Noticeable time in context reset, map clear, array churn, or cache maintenance.
+- 在上下文重置、map 清空、数组抖动或缓存维护上时间明显。
 
-Actions:
+行动：
 
-- Use O(1) reset for reusable containers.
-- Keep data structures cache-local and simple for hot-path operations.
-- Remove dead fields/methods quickly after refactors.
+- 对可复用容器使用 O(1) 重置。
+- 保持数据结构对缓存友好且对热路径操作简洁。
+- 在重构后尽快移除死亡字段/方法。
 
-Avoid:
+避免：
 
-- Over-engineered multi-path caches unless proven necessary and mirrored by reference runtimes.
+- 除非有证据需要且与参考运行时一致，否则不要使用过度设计的多路径缓存。
 
-## 6) Compatible Schema Read/Write Flow
+## 6) 兼容型 Schema 读写流程（Compatible Schema Read/Write Flow）
 
-Symptoms:
+症状：
 
-- Large compatible-path overhead or regressions after cleanup.
+- 兼容路径开销过大，或在清理后出现回归。
 
-Actions:
+行动：
 
-- Keep flow aligned with C++/Rust ownership and dispatch model.
-- Move expensive matching/validation to type-info parse stage when possible.
-- Keep typed scoping of pending compatible metadata to avoid nested decode corruption.
+- 保持流程与 C++/Rust 的所有权与分派模型对齐。
+- 在可能的情况下，将代价高的匹配/校验前移到 type-info 解析阶段。
+- 保持 pending 兼容元数据的类型化作用域（typed scoping），以避免嵌套解码（nested decode）时的状态污染。
 
-Avoid:
+避免：
 
-- Untyped global compatible slots.
-- Broad helper-shaped replacement paths that bypass established protocol flow.
+- 无类型的全局兼容槽位（untyped global compatible slots）。
+- 绕过既有协议流程的、宽泛形态的辅助函数替代路径。
 
-## 7) Cleanup-Driven Regressions
+## 7) 清理引发的回归（Cleanup-Driven Regressions）
 
-Symptoms:
+症状：
 
-- API/abstraction cleanup causes throughput drop.
+- API/抽象清理导致吞吐量下降。
 
-Actions:
+行动：
 
-- Keep cleanup only if in benchmark noise band or user explicitly accepts tradeoff.
-- Redesign inside the cleaned architecture to recover performance.
+- 仅当处于基准噪声区间内，或用户明确接受折衷时，才保留清理。
+- 在清理后的新架构中重新设计以恢复性能。
 
-Avoid:
+避免：
 
-- Reverting to banned legacy shapes.
-- Preserving cleanup that harms hot paths without follow-up recovery plan.
+- 回退到被禁止的遗留形态。
+- 在没有后续恢复计划的情况下保留损害热路径的清理。
 
-## 8) Cross-Language Porting
+## 8) 跨语言移植（Cross-Language Porting）
 
-Actions:
+行动：
 
-- Identify the exact structure in the reference runtime (owner, cache key, lifetime, loop shape).
-- Port behavior and data-flow model, not language syntax.
-- Verify xlang semantics after porting.
+- 在参考运行时中精确识别其结构（所有者、缓存键、生命周期、循环形态）。
+- 移植行为与数据流模型，而非语言语法。
+- 移植后验证 xlang 语义。
 
-Avoid:
+避免：
 
-- Language-specific shortcuts that diverge from shared protocol/runtime concepts.
+- 偏离共享协议/运行时概念的、语言特有的捷径。
 
-## Keep/Revert Rubric
+## 保留/回退评判标准（Keep/Revert Rubric）
 
-Keep when:
+保留的条件：
 
-- Improvement is repeatable and non-trivial.
-- Correctness/lint/tests remain green.
-- Complexity increase is justified by measured gain.
+- 提升可重复且非平凡。
+- 正确性/lint/测试保持通过。
+- 复杂度增加能被实测收益所证明。
 
-Revert when:
+回退的条件：
 
-- Regression is clear or gain is noise.
-- Change introduces benchmark-only behavior.
-- Change violates explicit user constraints.
+- 回归明显，或收益处于噪声水平。
+- 引入仅在基准测试中有效的行为。
+- 违反用户明确给出的约束。

@@ -1,35 +1,35 @@
 # Dart
 
-Load this file when changing `dart/`.
+在修改 `dart/` 时加载此文件。
 
-## Rules
+## 规则
 
-- Run Dart commands from within `dart/`.
-- Use `pub`-based tooling and generate code before testing when the build runner outputs are involved.
-- Dart code must analyze and compile without warnings. Treat analyzer warnings and compiler warnings as blockers, including warnings in generated Dart code.
-- Do not design different user-facing generated-registration behavior for Dart VM and Flutter/no-mirrors. Cross-platform registration flow must stay consistent.
-- Users must never be required to call private generated helpers such as `_ensure...` or `_install...`.
-- If `Fory.register(...)` cannot be made self-sufficient across Dart platforms, use an explicit public wrapper API rather than splitting VM and Flutter behavior.
-- Generated registration is ownership-based: generated types register through `Fory.register(...)`, manual or custom serializers use `Fory.registerSerializer(...)`, and generated descriptors/support helpers stay internal.
-- Keep root numeric wrapper defaults separate from generated field metadata. Root wrapper resolution belongs in the builtin resolver, while annotations and generated metadata choose fixed, tagged, or declared-field encodings.
-- Dart 64-bit carriers are optimized for each platform. Do not replace native extension-type wrappers with allocation-heavy classes or route web/native hot paths through `BigInt` unless the user approves a representation change.
-- In `Buffer`, cursor, serializer, and generated-code hot paths, prefer direct byte/local integer operations and conditional import/export files over callbacks, records, holder objects, wrapper round-trips, or runtime platform branches.
-- Codegen must support private fields through same-library `part` generation. If generated file naming changes from `*.fory.dart`, update builder config, source `part` directives, analysis exclusions, docs, CI snippets, and stale artifacts together.
-- Keep generated Dart outputs (`*.fory.dart`) and Dart `pubspec.lock` files untracked in this repo.
-- For generated numeric or xlang changes, test root values and generated required/nullable fields across schema-consistent and compatible serializers, metadata type IDs, rejection paths, and every affected encoding mode.
-- Dart xlang or runtime ownership changes need local Dart package tests plus the Java-driven `DartXlangTest`; package-only smoke tests are not enough.
-- When claiming non-VM Dart support, prove a relevant non-VM compile path such as `dart compile js` against active runtime or example code.
+- Dart 命令在 `dart/` 目录内运行。
+- 使用基于 `pub` 的工具链；当涉及 build runner 产物时，在测试前先生成代码。
+- Dart 代码必须在无警告的情况下通过分析和编译。将分析器警告和编译器警告视为阻断问题（blocker），包括生成的 Dart 代码中的警告。
+- 不要为 Dart VM 和 Flutter/no-mirrors 设计不同的面向用户的生成式注册行为。跨平台注册流程必须保持一致。
+- 绝不要求用户调用私有的生成式辅助方法，例如 `_ensure...` 或 `_install...`。
+- 如果 `Fory.register(...)` 无法在 Dart 各平台上自给自足，应使用显式的公共封装 API，而不是拆分 VM 与 Flutter 行为。
+- 生成式注册基于所有权（ownership-based）：生成的类型通过 `Fory.register(...)` 注册，手动或自定义序列化器使用 `Fory.registerSerializer(...)`，生成的描述符/支持辅助方法保持为内部使用。
+- 将根级数字封装类（root numeric wrapper）的默认值与生成的字段元数据分开。根封装类的解析归属于 builtin resolver，而注解和生成的元数据负责选择 fixed、tagged 或 declared-field 编码方式。
+- Dart 64 位载体针对每个平台进行了优化。不要将原生扩展类型封装替换为分配开销大的类，也不要将 web/原生热路径通过 `BigInt` 路由，除非用户批准表示形式变更。
+- 在 `Buffer`、cursor、序列化器及生成式代码热路径中，优先使用直接的字节/本地整型操作以及条件 import/export 文件，而不是回调、records、holder 对象、封装类往返或运行时平台分支。
+- 代码生成必须通过同库 `part` 生成来支持私有字段。如果生成文件命名从 `*.fory.dart` 变更，需要同时更新 builder 配置、源 `part` 指令、分析排除、文档、CI 片段和过时产物。
+- 在本仓库中，保持生成的 Dart 输出（`*.fory.dart`）和 Dart `pubspec.lock` 文件不纳入版本控制。
+- 对于生成式数字或 xlang 变更，需要在 schema-consistent 和 compatible 序列化器、元数据 type ID、拒绝路径以及每种受影响的编码模式下测试根值与生成的 required/nullable 字段。
+- Dart xlang 或运行时所有权变更需要本地 Dart 包测试以及 Java 驱动的 `DartXlangTest`；仅做包级别 smoke 测试是不够的。
+- 当声明支持非 VM 的 Dart 时，需要针对当前的运行时或示例代码，证明一条相关的非 VM 编译路径（例如 `dart compile js`）可用。
 
-## Commands
+## 命令
 
 ```bash
-# Generate code
+# 生成代码
 dart run build_runner build
 
-# Run tests
+# 运行测试
 dart test
 
-# Analyze and apply fixes
+# 分析并应用修复
 dart analyze
 dart fix --dry-run
 dart fix --apply

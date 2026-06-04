@@ -1,14 +1,14 @@
 # AGENTS.md
 
-This is the entry point for AI guidance in Apache Fory. Read this file first, then load only the `.agents/*.md` files that match the runtimes or areas you touch.
+这是 Apache Fory 中 AI 指导的入口文件。请先阅读本文件，然后仅加载与你所涉及的运行时或领域相匹配的 `.agents/*.md` 文件。
 
-## Load Additional Guidance On Demand
+## 按需加载额外指导
 
-- `.agents/README.md`: routing table for selective loading.
-- `.agents/repo-reference.md`: repo layout, architecture, compiler notes, and key directories.
-- `.agents/docs-and-formatting.md`: documentation, specification, and markdown rules.
-- `.agents/ci-and-pr.md`: CI triage, PR expectations, and commit conventions.
-- `.agents/testing/integration-tests.md`: `integration_tests/` prerequisites, regeneration rules, and commands.
+- `.agents/README.md`：用于选择性加载的路由表。
+- `.agents/repo-reference.md`：仓库布局、架构、编译器说明以及关键目录。
+- `.agents/docs-and-formatting.md`：文档、规范以及 markdown 规则。
+- `.agents/ci-and-pr.md`：CI 问题排查、PR 要求以及提交规范。
+- `.agents/testing/integration-tests.md`：`integration_tests/` 前置条件、重新生成规则以及命令。
 - `.agents/languages/java.md`
 - `.agents/languages/csharp.md`
 - `.agents/languages/cpp.md`
@@ -20,151 +20,142 @@ This is the entry point for AI guidance in Apache Fory. Read this file first, th
 - `.agents/languages/dart.md`
 - `.agents/languages/kotlin.md`
 - `.agents/languages/scala.md`
-- For protocol or xlang changes, load the relevant language files plus `.agents/docs-and-formatting.md` and `.agents/testing/integration-tests.md`.
+- 对于协议或跨语言（xlang）相关改动，请加载相关语言文件以及 `.agents/docs-and-formatting.md` 和 `.agents/testing/integration-tests.md`。
 
-## Agent Operating Rules
+## 代理（Agent）操作规则
 
-- Preserve architecture. Do not introduce new layers, parallel flows, or public APIs unless explicitly requested; prefer local repair in the existing owner over shared-infra expansion, and stop if a fix conflicts with an ADR, spec, or invariant.
-- Respect ownership. Keep logic, state, and helpers in their natural owner, and do not move serializer-local, context-local, runtime-type-local, or protocol-local problems into global utilities.
-- Check the spec before implementation. For wire behavior and xlang mapping, use the specs as the source of truth and never copy one runtime's bug into another runtime just to make tests pass.
-- Reject semantic hacks. Do not bypass broken semantics by deleting cases, simplifying callers, adding coercion hooks, or using workaround fallbacks; fix the underlying bug and prove it with focused tests.
-- Protect hot paths. Avoid per-call allocations, callback objects, result tuples or records, unnecessary runtime branches, and wrapper-class substitutions in hot codec/runtime paths; prefer conditional imports and allocation-free concrete implementations where they fit the language.
-- Keep public APIs minimal. Public APIs must match user ownership and mental model, not internal implementation details; generated flows stay type-owned, while manual serializer registration stays explicit.
-- Use semantic naming only. Name things after protocol or domain concepts, not history, runtime origin, or workaround style; avoid vague names such as `Internal`, `java_style_*`, `Runtime`, `Session`, `Plan`, or `Binding` when they do not name the real concept. Keep class, method, function, and variable names concise; do not encode the whole scenario or implementation history into one identifier. Never name a class or method with a `Plan` suffix; use the real domain concept instead.
-- Keep one implementation path. Do not keep parallel helpers, serializers, harnesses, wrappers, or registration flows for the same concept; extend the existing owner path instead of inventing another one.
-- Follow current scope exactly. The latest explicit user instruction overrides earlier plans, and when scope narrows, remove leaked out-of-scope edits immediately.
-- Preserve user corrections. When a user corrects code behavior, ownership, invariants, or review feedback in a way that should prevent repeat mistakes, encode the corrected rule where future agents will see it: prefer the nearest source comment for non-obvious code invariants, or the owning docs/spec for user-visible or protocol behavior. If the correction changes API usage, defaults, generated output, tests, or cross-runtime behavior, update the matching docs, examples, or source comments in the same task so future agents do not repeat the violation. Keep the note concise, English-only, and avoid comments that merely restate obvious code.
-- Verification is required. Match validation to the real ownership path: compile, tests, xlang, native-image, non-VM compile, benchmarks, and remote CI as applicable; reasoning alone is never enough.
-- Finish the whole surface. A feature or behavior change is incomplete until code, tests, docs, exports, examples, and build wiring agree, unless the user explicitly defers part of that surface.
-- Keep task boundaries strict. Review tasks do not edit code, analysis-only tasks do not silently turn into implementation, and active-branch fixes must land in the active branch/workspace.
-- For non-trivial multi-step tasks, write the plan and progress into the canonical durable task file (use a matched skill/workflow file if it provides one, otherwise use a file under `tasks/`) and read that file after compaction before continuing.
+- 保持架构稳定。除非明确要求，不要引入新的层、平行流程或公共 API；优先在既有归属者内部进行本地修复，而不是扩展共享基础设施；若修复与某条 ADR、规范或不变式冲突则应停止。
+- 尊重归属。把逻辑、状态以及辅助代码留在其自然归属者内，不要把仅与序列化器、上下文、运行时类型或协议相关的局部问题搬迁到全局工具中。
+- 实现前先查规范。对于线上行为（wire behavior）和 xlang 映射，应以规范为唯一事实来源（source of truth），绝不能为了通过测试而把一个运行时的 bug 复制到另一个运行时。
+- 拒绝语义层面的 hack。不要通过删除分支、简化调用方、添加强制转换钩子或使用绕过性回退（fallback）来绕开错误的语义；应修复根本 bug，并以有针对性的测试加以证明。
+- 保护热路径。避免在热路径的编解码与运行时代码中使用每次调用的分配、回调对象、结果元组或记录、不必要的运行时分支以及包装类替换；在适合该语言的场景中优先采用条件 import 和无分配的具体实现。
+- 公共 API 保持最小化。公共 API 必须符合用户的归属和心智模型，而不是反映内部实现细节；生成式流程归类型所有，而手动注册的序列化器则保持显式。
+- 仅使用语义化命名。命名应反映协议或领域概念，而不是历史、运行时来源或绕过手段；避免使用诸如 `Internal`、`java_style_*`、`Runtime`、`Session`、`Plan` 或 `Binding` 等无法命名真实概念的模糊名称。类、方法、函数和变量名要简洁；不要把整个场景或实现历史编码进一个标识符中。绝不要用 `Plan` 后缀来命名类或方法；应使用真正的领域概念。
+- 保持单一实现路径。不要为同一概念保留并行的辅助方法、序列化器、测试夹具、包装器或注册流程；应扩展已有的归属路径，而不是另起一条。
+- 严格按当前范围执行。用户最近一次明确指令优先于此前的计划；当范围收窄时，应立即移除超出范围的改动。
+- 保留用户的纠正。当用户对代码行为、归属、不变式或评审反馈做出纠正，并希望避免重复出错时，应把纠正后的规则记录在后续代理能看到的位置：对于不显而易见的代码不变式，优先在最近的源码注释中说明；对于用户可见或协议行为，则记录在归属的文档/规范中。如果纠正改变了 API 使用、默认值、生成结果、测试或跨运行时行为，则应在同一任务中同步更新匹配的文档、示例或源码注释，确保后续代理不再违反。注释应保持简洁、仅使用英文，并避免那种仅重复显而易见代码的注释。
+- 必须进行验证。验证手段需匹配真实归属路径：编译、测试、xlang、native-image、非 VM 编译、基准测试以及远程 CI（按需）；仅靠推理永远不够。
+- 完成整个表面。一个特性或行为变更只有在代码、测试、文档、导出、示例和构建配置都达成一致后才算完成，除非用户明确推迟其中部分。
+- 严守任务边界。评审任务不修改代码；仅分析的任务不应悄悄变成实现任务；活跃分支的修复必须落到活跃分支/工作区。
+- 对于非平凡的多步骤任务，请把计划与进度写入规范的持久化任务文件（如果有匹配的 skill/workflow 文件就使用，否则使用 `tasks/` 下的文件），并在 compaction 之后继续之前重新读取该文件。
 
-## Design Integrity Gates
+## 设计完整性闸门（Design Integrity Gates）
 
-- Record all core design and decisions in the owning docs when they belong there, especially under `docs/guide/**` or `docs/specification/**`.
-- Do not allow implementation drift from the design document.
-- Do not compromise design decisions to make implementation easier.
-- Do not leave workaround code behind.
-- All code must have a clean owner model; the wrong owner model or abstraction is unacceptable.
-- Do not leave ugly or temporary code behind.
-- Do not leave legacy, dead, useless, or stale code, tests, or docs behind.
-- Do not leave avoidable technical debt behind.
+- 把所有核心设计与决策记录到归属的文档中，尤其是 `docs/guide/**` 或 `docs/specification/**` 下。
+- 不允许实现与设计文档之间发生漂移。
+- 不要为方便实现而妥协设计决策。
+- 不要遗留绕过性代码。
+- 所有代码都必须有清晰的归属模型；错误的归属模型或抽象是不可接受的。
+- 不要遗留丑陋或临时性的代码。
+- 不要遗留遗留代码、死代码、无用代码或过期的代码、测试或文档。
+- 不要遗留可避免的技术债。
 
-## Repo-Wide Hard Rules
+## 仓库范围内的硬性规则
 
-- Do not preserve legacy, dead, or useless code, tests, or docs unless the user explicitly requests it.
-- Ignore internal API compatibility unless the user explicitly requests it. Do not keep shims, wrappers, or transitional paths only to preserve internal call sites.
-- Performance is the top priority. Do not introduce regressions without explicit justification.
-- "Refactor" means changing structure, ownership, naming, or API shape without changing behavior, wire format, or implementation strategy unless the user explicitly asks for those changes.
-- Do not make design tradeoffs the user did not request. If a refactor appears to require a behavior, logic, protocol, or performance tradeoff, stop and ask.
-- Treat existing low-level or optimized code as deliberate by default. During a refactor, preserve the current implementation strategy unless the user explicitly asks to redesign or optimize it.
-- Do not replace existing C, C++, Cython, unsafe, or other low-level optimized paths with simpler high-level implementations just to make a refactor easier.
-- If a refactor accidentally changes logic or implementation strategy, revert that part and re-implement the refactor around the existing logic.
-- Use English only in code, comments, and documentation.
-- Do not use emoji in documentation, including headings, feature lists, status
-  tables, callouts, or READMEs. Use plain words such as "Supported" or
-  "Unsupported" instead.
-- After editing Markdown files outside `tasks/`, run `prettier --write <file>` on each changed Markdown file before finishing. Do not format Markdown under `tasks/`.
-- User guide docs must explain user-visible behavior, commands, and examples.
-  Do not add implementation details, internal ownership rationale, build flags,
-  or type-id-space caveats unless they directly clarify a confusion users can
-  act on.
-- Add comments only when behavior is hard to understand or an algorithm is non-obvious.
-- Do not remove existing code comments unless they are stale, misleading, redundant, or no longer necessary after the change.
-- Only add tests that verify internal behaviors or fix specific bugs; do not create unnecessary tests unless requested.
-- Do not add cleanup-sentinel tests that only pin deleted APIs or removed fields.
-- Tests must exercise the actual code you wrote or changed. Do not write tests that pass by exercising a pre-existing code path that produces similar-looking results. Before writing a test, identify the exact new code path (annotation, codegen output, new API) and verify the test would fail if that code path were removed. When the change involves codegen or annotations, the test must use those annotations on real structs, run through the codegen pipeline, and verify the generated output drives the expected runtime behavior.
-- Keep test method names concise. Name the behavior under test without encoding the whole scenario or expected result in the method name.
-- When reading code, skip files not tracked by git by default unless you generated them yourself or the task explicitly requires them.
-- Maintain cross-language consistency while respecting language-specific idioms.
-- Keep one active ownership path per concept. Do not leave duplicate serializers, resolvers, helpers, or registration paths for the same type family unless the split is deliberate and documented.
-- Name new or touched APIs, helpers, and tests after protocol concepts, data-model semantics, or user-visible behavior; avoid names based on runtime origin, bug history, storage details, or temporary workarounds.
-- For public cross-runtime or protocol features, update runtime support, compiler/codegen wiring, public exports, docs, specs/type mappings, integration fixtures, and tests together unless the user explicitly defers part of that scope.
-- Do not introduce checked exceptions in new code or new APIs.
-- Do not use `ThreadLocal` or other ambient runtime-context patterns in Java runtime code. `WriteContext`, `ReadContext`, and `CopyContext` state must stay explicit, generated serializers must not retain context fields, and `Fory` must stay a root-operation facade rather than accumulating serializer/runtime convenience state.
-- When a serializer class and constructor shape are known at the call site, prefer direct constructor lambdas or direct instantiation over reflective `Serializers.newSerializer(...)`. Keep reflection for dynamic or general construction paths only.
-- For GraalVM, use `fory codegen` to generate serializers when building native images. Do not use GraalVM reflection configuration except for JDK `proxy`.
-- In Java native mode (`xlang=false`), only `Types.BOOL` through `Types.STRING` share type IDs with xlang mode (`xlang=true`). Other native-mode type IDs differ.
-- Keep class registration enabled unless explicitly requested otherwise.
-- Prefer schema-consistent mode unless compatibility work requires something else.
-- When debugging test errors, always set `ENABLE_FORY_DEBUG_OUTPUT=1` to see debug output.
-- Never work around failures. Find and fix the root cause. Do not hack, weaken, or bypass tests to make them pass.
+- 除非用户明确要求，不要保留遗留、死亡或无用的代码、测试或文档。
+- 除非用户明确要求，请忽略内部 API 兼容性。不要仅为了保留内部调用点而保留 shim、wrapper 或过渡路径。
+- 性能是最高优先级。不要在未经明确论证的情况下引入回归。
+- “重构（Refactor）”意味着在不改变行为、线上格式或实现策略的前提下，改变结构、归属、命名或 API 形态，除非用户明确要求改变上述方面。
+- 不要做用户未要求的设计权衡。如果重构看起来需要在行为、逻辑、协议或性能上做权衡，请停下并询问。
+- 默认把现有的低层或已优化代码视为有意为之。在重构期间，除非用户明确要求重新设计或优化，否则保留当前实现策略。
+- 不要为了让重构更容易，就把现有的 C、C++、Cython、unsafe 等低层优化路径替换为更简单的高层实现。
+- 如果重构无意中改变了逻辑或实现策略，应回退那部分改动，并围绕既有逻辑重新实现重构。
+- 在代码、注释和文档中仅使用英文。
+- 不要在文档中使用 emoji，包括标题、特性列表、状态表、提示框或 README。请使用如 "Supported" 或 "Unsupported" 等纯文字代替。
+- 在编辑 `tasks/` 之外的 Markdown 文件之后，请在结束前对每个修改过的 Markdown 文件运行 `prettier --write <file>`。不要格式化 `tasks/` 下的 Markdown。
+- 用户指南文档必须解释用户可见的行为、命令和示例。不要添加实现细节、内部归属说理、构建标志或类型 ID 空间相关的注意事项，除非这些信息能直接解决用户可采取行动的困惑。
+- 仅在行为难以理解或算法不显而易见时才添加注释。
+- 不要删除现有代码注释，除非它们已过期、误导、冗余，或在修改后不再必要。
+- 仅添加用于验证内部行为或修复特定 bug 的测试；除非有要求，不要创建不必要的测试。
+- 不要添加只为锁定已删除 API 或已移除字段的“清理哨兵”测试。
+- 测试必须真正覆盖你编写或修改的代码。不要写那些通过既有相似代码路径就能通过的测试。在编写测试前，先识别确切的新代码路径（注解、代码生成输出、新 API），并验证若移除该代码路径测试会失败。当改动涉及代码生成或注解时，测试必须在真实结构体上使用这些注解，跑通代码生成流程，并验证生成的输出驱动了预期的运行时行为。
+- 测试方法名保持简洁。命名要体现被测行为，而非把整个场景或预期结果都编码进方法名中。
+- 阅读代码时，默认跳过未被 git 跟踪的文件，除非这些文件是你自己生成的，或任务明确要求。
+- 在尊重各语言惯用法的同时保持跨语言一致性。
+- 每个概念保持一条活跃归属路径。不要为同一类型族保留重复的序列化器、解析器、辅助方法或注册路径，除非这种拆分是经过深思熟虑并有文档说明的。
+- 给新增或修改的 API、辅助方法以及测试命名时，应基于协议概念、数据模型语义或用户可见行为；避免基于运行时来源、bug 历史、存储细节或临时绕过手段命名。
+- 对于跨运行时的公共特性或协议特性，应同时更新运行时支持、编译器/代码生成接线、公共导出、文档、规范/类型映射、集成测试夹具和测试，除非用户明确推迟其中部分。
+- 不要在新代码或新 API 中引入受检异常（checked exceptions）。
+- 不要在 Java 运行时代码中使用 `ThreadLocal` 或其他环境型运行时上下文模式。`WriteContext`、`ReadContext` 和 `CopyContext` 的状态必须保持显式传递；生成的序列化器不得持有上下文字段；`Fory` 应保持为根操作门面（facade），而不是累积序列化器/运行时便利状态。
+- 当在调用点已经知道序列化器类与构造函数形态时，应优先使用直接的构造器 lambda 或直接实例化，而不是反射式的 `Serializers.newSerializer(...)`。反射应仅用于动态或通用的构造路径。
+- 对于 GraalVM，在构建 native image 时应使用 `fory codegen` 来生成序列化器。除 JDK `proxy` 外，不要使用 GraalVM 的反射配置。
+- 在 Java native 模式（`xlang=false`）下，只有 `Types.BOOL` 到 `Types.STRING` 与 xlang 模式（`xlang=true`）共享类型 ID；其他 native 模式下的类型 ID 不同。
+- 默认保持启用类注册（class registration），除非明确要求否则不要关闭。
+- 默认优先使用 schema-consistent 模式，除非兼容性工作要求其他模式。
+- 调试测试错误时，始终设置 `ENABLE_FORY_DEBUG_OUTPUT=1` 以查看调试输出。
+- 绝不绕过失败。要找到并修复根因。不要 hack、削弱或绕过测试来让其通过。
 
-## Source of Truth
+## 事实来源（Source of Truth）
 
-- Primary references: `README.md`, `CONTRIBUTING.md`, `docs/DEVELOPMENT.md`, and language guides under `docs/guide/`.
-- Protocol changes require reading and updating the relevant specs in `docs/specification/**` and aligning the relevant cross-language tests.
-- If instructions conflict, follow the most specific module docs and call out the conflict.
-- `docs/DEVELOPMENT.md` plus updates under `docs/guide/` and `docs/benchmarks/` are synced to `apache/fory-site`; other website content belongs there.
-- When benchmark logic, scripts, configuration, or compared serializers change, rerun the relevant benchmarks and refresh the artifacts under `docs/benchmarks/**`.
+- 主要参考：`README.md`、`CONTRIBUTING.md`、`docs/DEVELOPMENT.md`，以及 `docs/guide/` 下的各语言指南。
+- 协议变更需要阅读并更新 `docs/specification/**` 中的相关规范，并对齐相关的跨语言测试。
+- 如指令出现冲突，请遵循最具体的模块文档，并指出该冲突。
+- `docs/DEVELOPMENT.md` 以及 `docs/guide/` 和 `docs/benchmarks/` 下的更新会同步到 `apache/fory-site`；其他站点内容应放在那里。
+- 当基准（benchmark）逻辑、脚本、配置或参与对比的序列化器发生变化时，应重新运行相关基准并刷新 `docs/benchmarks/**` 下的产物。
 
-## Shared Engineering Expectations
+## 共享工程预期
 
-- Favor zero-copy techniques, JIT or codegen opportunities, and cache-friendly memory access patterns in performance-critical paths.
-- Keep hot paths allocation-minimal. Avoid per-call or per-element object allocation, boxing, wrapper round-trips, callbacks, iterator carriers, or holder objects unless there is a measured reason and no lower-allocation design preserves the same behavior.
-- Keep hot-path control flow direct and predictable. Hoist repeated buffer/cache/state lookups into locals for multi-step operations, keep cold rebuild or restoration logic on slow branches, and avoid tiny forwarding helpers that only obscure the owner.
-- In unified native/xlang hot paths, branch only where the wire format or protocol behavior actually differs. Do not add mode booleans or mode-specific helper parameters for equivalent behavior.
-- Public APIs must be well-documented and easy to understand. When adding a public API, write source-level API documentation in the owning code.
-- Implement comprehensive error handling with meaningful messages.
-- Use strong typing and generics appropriately.
-- Handle null values appropriately for each language.
-- Preserve protocol compatibility across languages.
-- Read and respect `docs/specification/xlang_type_mapping.md` when changing cross-language type behavior.
-- Handle byte order correctly for cross-platform compatibility.
-- When a target language exposes one public integer type for narrower integer
-  widths or one public floating type for reduced-precision floats, use schema
-  metadata or field annotations to carry the exact Fory wire type. Do not add
-  scalar carrier wrappers for `int8`, `int16`, `int32`, `uint8`, `uint16`,
-  `uint32`, `float16`, or `bfloat16`.
-- If the reference implementation is not right, do not tweak another language's correct implementation to align with a wrong reference implementation just to make tests pass; fix the runtime that diverged from the spec.
+- 在性能关键路径中优先采用零拷贝（zero-copy）技术、JIT 或代码生成机会，以及缓存友好的内存访问模式。
+- 让热路径的内存分配尽量少。除非有可测量的理由且没有更低分配的设计能维持相同行为，否则避免每次调用或每元素的对象分配、装箱、wrapper 往返、回调、迭代器载体或持有对象。
+- 让热路径的控制流直接且可预测。对多步操作，将重复的缓冲区/缓存/状态查找提升为局部变量；把冷重建或恢复逻辑放在慢分支上；避免那种只是把归属者隐藏起来的小型转发辅助函数。
+- 在统一的 native/xlang 热路径中，只在线上格式或协议行为真正不同时才分支。不要为等价行为引入 mode 布尔值或特定模式的辅助参数。
+- 公共 API 必须文档完善且易于理解。新增公共 API 时，应在归属代码中写出源码级 API 文档。
+- 实现全面的错误处理，并提供有意义的错误信息。
+- 适当使用强类型和泛型。
+- 针对各语言适当处理 null 值。
+- 保持跨语言的协议兼容性。
+- 在修改跨语言类型行为时，阅读并遵循 `docs/specification/xlang_type_mapping.md`。
+- 正确处理字节序以实现跨平台兼容。
+- 当目标语言只暴露一种公共整数类型来表示更窄的整数宽度，或只暴露一种公共浮点类型表示低精度浮点时，应使用 schema 元数据或字段注解来携带确切的 Fory 线上类型。不要为 `int8`、`int16`、`int32`、`uint8`、`uint16`、`uint32`、`float16` 或 `bfloat16` 增加标量载体的包装。
+- 如果参考实现不正确，不要为通过测试而把另一种语言的正确实现调整去匹配错误的参考实现；应修复偏离规范的那个运行时。
 
-## Git And Review Rules
+## Git 与评审规则
 
-- Use `git@github.com:apache/fory.git` as the remote repository. Do not use other remotes when you want to check code under `main`; `apache/main` is the only target main branch instead of `origin/main`.
-- Treat `apache/main` as the only mainline baseline, not `origin/main`.
-- Before any diff, review, or compare work against `apache/main`, run `git fetch apache main` so comparisons use the latest remote main.
-- When reviewing a GitHub pull request, always do the review in a new local git worktree. Do not switch the current branch or reuse the current worktree for that review unless the user explicitly asks for it.
-- Contributors should fork `git@github.com:apache/fory.git`, push code changes to the fork, and open pull requests from that fork into `apache/fory`.
+- 使用 `git@github.com:apache/fory.git` 作为远端仓库。当你要查看 `main` 下的代码时，请不要使用其他远端；`apache/main` 才是唯一的目标主分支，而不是 `origin/main`。
+- 把 `apache/main` 视为唯一的主线基线（mainline baseline），而不是 `origin/main`。
+- 在对照 `apache/main` 做任何 diff、评审或比较之前，运行 `git fetch apache main` 以确保比较基于最新的远端 main。
+- 在评审 GitHub 拉取请求（pull request）时，始终在一个新的本地 git worktree 中进行评审。除非用户明确要求，否则不要切换当前分支或复用当前 worktree 来做该评审。
+- 贡献者应 fork `git@github.com:apache/fory.git`，将代码改动推到自己的 fork，并从 fork 向 `apache/fory` 发起拉取请求。
 
-## Shared Validation Expectations
+## 共享的验证预期
 
-- Run the relevant tests for every touched language or subsystem before finishing.
-- When multiple independent language test suites are required, run them concurrently when the environment has enough resources instead of running them one by one; keep each language's logs and results separate, and rerun any failed suite with focused diagnostics.
-- Run applicable test commands in a subagent with a thinking budget one level lower than the main task budget, using medium when the current budget is unclear, unless the change is docs-only or the user explicitly asks to run them locally.
-- Reuse the same test subagent for repeated runs within one task and subsystem so it keeps failure context; create a fresh subagent when switching unrelated subsystems or when prior context may be stale or misleading.
-- Use `integration_tests/` for cross-language compatibility validation when behavior crosses runtimes.
-- If xlang behavior or type mapping changes, run `org.apache.fory.xlang.CPPXlangTest`, `org.apache.fory.xlang.CSharpXlangTest`, `org.apache.fory.xlang.RustXlangTest`, `org.apache.fory.xlang.GoXlangTest`, and `org.apache.fory.xlang.PythonXlangTest`.
-- If Swift xlang behavior changes, run `org.apache.fory.xlang.SwiftXlangTest` too.
-- For performance regressions or optimizations, profile or otherwise measure the current branch and a fresh `apache/main` baseline before changing code; optimize the measured hotspot, not guessed code.
-- Do not change protocol behavior, benchmark payloads, or public APIs solely to manufacture performance wins.
-- For performance work, run the relevant benchmark immediately after each change and report the command plus before/after numbers.
-- For performance-optimization rounds, append the hypothesis, change, benchmark command, before/after numbers, and keep/revert decision to `tasks/perf_optimization_rounds.md`.
-- For refactors on performance-sensitive code, validate not only tests but also that no implementation-strategy drift was introduced relative to `apache/main` unless the user explicitly asked for that change.
+- 在结束之前，为每个涉及的语言或子系统运行相关测试。
+- 当需要运行多个互相独立的语言测试套件时，如果环境资源充足，应并发运行而非逐个运行；分别保留每种语言的日志和结果，并对失败的套件用有针对性的诊断重跑。
+- 在思考预算比主任务预算低一级的子代理（subagent）中运行适用的测试命令；如果当前预算不明确，使用 medium 级别，除非该改动仅涉及文档或用户明确要求在本地运行。
+- 在同一任务和子系统的多次重跑中复用同一个测试子代理，以保留失败上下文；在切换到不相关的子系统，或之前的上下文可能过时或有误导时，新建一个子代理。
+- 当行为跨运行时时，使用 `integration_tests/` 进行跨语言兼容性验证。
+- 如果 xlang 行为或类型映射发生变化，应运行 `org.apache.fory.xlang.CPPXlangTest`、`org.apache.fory.xlang.CSharpXlangTest`、`org.apache.fory.xlang.RustXlangTest`、`org.apache.fory.xlang.GoXlangTest` 和 `org.apache.fory.xlang.PythonXlangTest`。
+- 如果 Swift 的 xlang 行为发生变化，还需运行 `org.apache.fory.xlang.SwiftXlangTest`。
+- 对于性能回归或优化，在改代码前应对当前分支与一份全新的 `apache/main` 基线进行性能剖析或测量；优化已测量的热点，而不是凭猜测的代码。
+- 不要仅为了制造性能数字，就改变协议行为、基准载荷或公共 API。
+- 对于性能相关工作，每次改动后应立即运行相关基准，并报告命令和前后数字。
+- 对于性能优化轮次，将假设、变更、基准命令、前后数字以及保留/回退的决定追加到 `tasks/perf_optimization_rounds.md`。
+- 对性能敏感代码的重构，不仅要验证测试，还要验证相对 `apache/main` 没有引入实现策略上的漂移，除非用户明确要求那种变更。
 
-## Working Process
+## 工作流程
 
-1. Read the relevant specs, guides, and focused `.agents/*.md` files before editing.
-2. Understand the affected architecture, subsystem boundaries, and existing tests before changing behavior.
-3. Review related issues for context when the change is tied to a known bug, regression, or feature request.
-4. Follow the language-specific rules in `.agents/languages/*.md` for the touched runtimes.
-5. Update docs, examples, and specs when public behavior, protocol behavior, or workflows change.
-6. Format and verify the changed areas before concluding.
-7. For refactors, identify the invariants that must not change before editing: behavior, protocol or wire format, implementation strategy, and performance-sensitive data structures.
-8. If code is already optimized, refactor around it instead of simplifying it.
-9. When in doubt during a refactor, prefer preserving the existing implementation over cleaning it up.
+1. 在编辑前阅读相关规范、指南以及聚焦的 `.agents/*.md` 文件。
+2. 在改变行为前，理解受影响的架构、子系统边界和已有测试。
+3. 当改动与已知 bug、回归或特性请求相关时，查阅相关 issue 以获取上下文。
+4. 对涉及的运行时，遵循 `.agents/languages/*.md` 中的语言特定规则。
+5. 当公共行为、协议行为或工作流变化时，更新文档、示例与规范。
+6. 在结束之前，对修改区域进行格式化与验证。
+7. 对于重构，先识别在编辑前不可改变的不变式：行为、协议或线上格式、实现策略以及对性能敏感的数据结构。
+8. 如果代码已经经过优化，应围绕它进行重构，而不是简化它。
+9. 在重构中遇到犹豫时，优先保留既有实现，而非清理它。
 
-## Repo Map
+## 仓库地图（Repo Map）
 
-- `docs/`: specifications, guides, benchmarks, and compiler docs
-- `compiler/`: Fory compiler, parser, IR, and code generators
-- `java/`, `csharp/`, `cpp/`, `python/`, `go/`, `rust/`, `swift/`, `javascript/`, `dart/`, `kotlin/`, `scala/`: language implementations
-- `integration_tests/`: cross-language integration coverage
-- `benchmarks/`: benchmark harnesses and reports
-- `.github/workflows/` and `ci/`: CI configuration and helper scripts
+- `docs/`：规范、指南、基准测试以及编译器文档
+- `compiler/`：Fory 编译器、解析器、IR 及代码生成器
+- `java/`、`csharp/`、`cpp/`、`python/`、`go/`、`rust/`、`swift/`、`javascript/`、`dart/`、`kotlin/`、`scala/`：各语言实现
+- `integration_tests/`：跨语言集成覆盖
+- `benchmarks/`：基准测试框架与报告
+- `.github/workflows/` 和 `ci/`：CI 配置与辅助脚本
 
-## Commit And PR Expectations
+## 提交与 PR 要求
 
-- After each finished task, create a git commit automatically for the task's tracked code and documentation changes, excluding `tasks/task-*.md`, `tasks/*-plan.md`, `tasks/*-state.md`, `tasks/lessons.md`, and unrelated user changes.
-- PR titles must follow Conventional Commits; `.github/workflows/pr-lint.yml` enforces this.
-- Performance changes should use the `perf` type and include benchmark data.
-- See `.agents/ci-and-pr.md` for GitHub CLI triage commands and commit message examples.
+- 每个任务完成后，自动为该任务跟踪的代码与文档改动创建一个 git 提交，排除 `tasks/task-*.md`、`tasks/*-plan.md`、`tasks/*-state.md`、`tasks/lessons.md` 以及与本任务无关的用户改动。
+- PR 标题必须遵循 Conventional Commits 规范；`.github/workflows/pr-lint.yml` 会强制检查。
+- 性能相关改动应使用 `perf` 类型，并附带基准数据。
+- 关于 GitHub CLI 问题排查命令与提交信息示例，参见 `.agents/ci-and-pr.md`。

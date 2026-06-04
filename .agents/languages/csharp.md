@@ -1,39 +1,39 @@
 # C\#
 
-Load this file when changing `csharp/` or C# xlang behavior.
+在修改 `csharp/` 或 C# xlang 行为时加载此文件。
 
-## Rules
+## 规则
 
-- Run all `dotnet` commands from within `csharp/`.
-- Changes under `csharp/` must pass formatting and tests.
-- C# code must build without compiler or analyzer warnings. Treat warnings as blockers in project, test, and generated code.
-- Fory C# requires .NET SDK `8.0+` and C# `12+`.
-- Use `dotnet format` to keep C# code style consistent.
-- When extending C# tests from Java references, prioritize xlang spec behavior and the public C# contract before adding complex Java-specific parity cases.
+- 所有 `dotnet` 命令均在 `csharp/` 目录内运行。
+- `csharp/` 下的修改必须通过格式化检查和测试。
+- C# 代码必须在无编译器或分析器警告的情况下通过构建。在项目、测试以及生成代码中，将警告视为阻断问题（blocker）。
+- Fory C# 需要 .NET SDK `8.0+` 和 C# `12+`。
+- 使用 `dotnet format` 保持 C# 代码风格一致。
+- 当根据 Java 参考扩展 C# 测试时，优先考虑 xlang 规范行为和 C# 公共契约，再添加复杂的 Java 特定对齐用例。
 
-## Commands
+## 命令
 
 ```bash
-# Restore
+# 还原
 dotnet restore Fory.sln
 
-# Build
+# 构建
 dotnet build Fory.sln -c Release --no-restore
 
-# Run tests
+# 运行测试
 dotnet test Fory.sln -c Release
 
-# Run a specific test
+# 运行特定测试
 dotnet test tests/Fory.Tests/Fory.Tests.csproj -c Release --filter "FullyQualifiedName~ForyRuntimeTests.DynamicObjectReadDepthExceededThrows"
 
-# Format
+# 格式化
 dotnet format Fory.sln
 
-# Format check
+# 格式化检查
 dotnet format Fory.sln --verify-no-changes
 ```
 
-## Java-Driven Xlang Test
+## Java 驱动的 Xlang 测试
 
 ```bash
 cd java

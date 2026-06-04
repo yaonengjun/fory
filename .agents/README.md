@@ -1,50 +1,50 @@
-# Agent Reference Index
+# 智能体参考索引
 
-Load `AGENTS.md` first. Do not load every file under `.agents/` by default; read only the files that match the task.
+请先加载 `AGENTS.md`。默认情况下不要加载 `.agents/` 下的所有文件，只读取与当前任务相关的文件。
 
-## Shared References
+## 共享参考
 
-- `repo-reference.md`: repo layout, protocol overview, compiler notes, and runtime map.
-- `docs-and-formatting.md`: docs, specs, markdown formatting, publishing notes, and generated-artifact rules.
-- `ci-and-pr.md`: GitHub Actions triage, PR expectations, and commit message format.
-- `testing/integration-tests.md`: `integration_tests/` prerequisites, regeneration rules, and commands.
+- `repo-reference.md`：仓库布局、协议概览、编译器说明以及运行时映射。
+- `docs-and-formatting.md`：文档、规范、Markdown 格式化、发布说明以及生成产物规则。
+- `ci-and-pr.md`：GitHub Actions 故障排查、PR 期望以及提交信息格式。
+- `testing/integration-tests.md`：`integration_tests/` 的前置条件、再生规则与命令。
 
-## Runtime References
+## 运行时参考
 
-- `languages/java.md`: Java runtime rules, module map, Maven commands, and Java-specific debugging.
-- `languages/csharp.md`: C# rules, `dotnet` commands, and Java-driven C# xlang validation.
-- `languages/cpp.md`: C++ rules, Bazel/arch constraints, core layout, and debugging/profile pointers.
-- `languages/python.md`: Python/Cython modes, Bazel build variants, tests, and debugging workflow.
-- `languages/go.md`: Go rules, `go test` workflow, and panic/debug guidance.
-- `languages/rust.md`: Rust rules, cargo workflow, and debug/backtrace guidance.
-- `languages/swift.md`: Swift rules, lint/test workflow, and Java-driven xlang validation.
-- `languages/javascript.md`: JavaScript/TypeScript commands and package-manager expectations.
-- `languages/dart.md`: Dart codegen, test, and analysis commands.
-- `languages/kotlin.md`: Kotlin build/test commands and dependency on installed Java artifacts.
-- `languages/scala.md`: Scala build/test/format commands and dependency on installed Java artifacts.
+- `languages/java.md`：Java 运行时规则、模块映射、Maven 命令以及 Java 专属调试。
+- `languages/csharp.md`：C# 规则、`dotnet` 命令以及由 Java 驱动的 C# 跨语言（xlang）校验。
+- `languages/cpp.md`：C++ 规则、Bazel 与架构约束、核心布局以及调试 / profile 指引。
+- `languages/python.md`：Python/Cython 模式、Bazel 构建变体、测试以及调试流程。
+- `languages/go.md`：Go 规则、`go test` 流程以及 panic/debug 指引。
+- `languages/rust.md`：Rust 规则、cargo 流程以及 debug/backtrace 指引。
+- `languages/swift.md`：Swift 规则、lint/test 流程以及由 Java 驱动的跨语言（xlang）校验。
+- `languages/javascript.md`：JavaScript/TypeScript 命令以及包管理器期望。
+- `languages/dart.md`：Dart 代码生成、测试与分析命令。
+- `languages/kotlin.md`：Kotlin 构建/测试命令以及对已安装 Java 产物的依赖。
+- `languages/scala.md`：Scala 构建/测试/格式化命令以及对已安装 Java 产物的依赖。
 
-## Common Loading Recipes
+## 常见加载组合
 
-- Java or JVM runtime work:
+- Java 或 JVM 运行时工作：
   - `AGENTS.md`
   - `languages/java.md`
   - `repo-reference.md`
-- Cross-language protocol or xlang work:
+- 跨语言协议或 xlang 工作：
   - `AGENTS.md`
   - `docs-and-formatting.md`
   - `testing/integration-tests.md`
-  - every touched runtime file under `languages/`
-- Performance work:
+  - `languages/` 下每一个被改动的运行时文件
+- 性能工作：
   - `AGENTS.md`
-  - relevant runtime file under `languages/`
+  - `languages/` 下相关的运行时文件
   - `docs-and-formatting.md`
-  - skill-specific references if using a performance skill
-- PR review or CI triage:
+  - 如果使用了性能相关 skill，则加上对应 skill 的参考
+- PR 评审或 CI 故障排查：
   - `AGENTS.md`
   - `ci-and-pr.md`
-  - relevant runtime file under `languages/`
+  - `languages/` 下相关的运行时文件
 
-## Canonicality
+## 权威性
 
-- Treat the files in this directory as the canonical agent-specific guidance.
-- Existing skill reference matrices under `.agents/skills/` are task-focused quick references; when they overlap with runtime rules, prefer the matching file in `languages/` or `testing/`.
+- 将本目录下的文件视为针对智能体的权威指引。
+- `.agents/skills/` 下已有的 skill 参考矩阵是面向具体任务的快速参考；当它们与运行时规则有重叠时，优先以 `languages/` 或 `testing/` 下的对应文件为准。

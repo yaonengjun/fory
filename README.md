@@ -12,47 +12,28 @@
 [![NuGet](https://img.shields.io/nuget/v/Apache.Fory?logo=nuget&style=for-the-badge)](https://www.nuget.org/packages/Apache.Fory)
 [![pub.dev](https://img.shields.io/pub/v/fory?logo=dart&style=for-the-badge)](https://pub.dev/packages/fory)
 
-**Apache Fory™** is a blazingly fast multi-language serialization framework for
-idiomatic domain objects, schema IDL, and cross-language data exchange.
+**Apache Fory™** 是一个面向地道领域对象（idiomatic domain objects）、模式 IDL（schema IDL）以及跨语言数据交换的、极速的多语言序列化（serialization）框架。
 
 <https://fory.apache.org>
 
-## Why Fory
+## 为什么选择 Fory
 
-Fory is built for fast, compact serialization across languages and runtimes. It
-works with idiomatic objects in each language, supports shared schemas when you
-need a contract, and preserves object features such as shared and circular
-references.
+Fory 为跨语言、跨运行时的高速紧凑序列化而生。它能直接使用各语言中的地道对象，在需要契约时支持共享 schema，并能保留诸如共享引用与循环引用等对象特性。
 
-- **Efficient Cross-Language Encoding**: Exchange payloads across supported
-  languages with compact binary encoding, metadata packing, schema evolution,
-  shared/circular references, and polymorphic runtime types.
-- **Domain Objects First**: Serialize Java classes, Python dataclasses, Go
-  structs, Rust/C++ structs, and generated or annotated model types directly.
-  Preserve shared and circular references when object identity matters.
-- **Reference-Aware Schema IDL**: Support shared and circular references
-  directly in the schema, alongside numbers, strings, lists, maps, arrays,
-  enums, structs, and unions. Define schemas once, then generate native domain
-  objects for each language without forcing wrapper types into user code.
-- **Row-Format Random Access**: Read fields, arrays, and nested values without
-  rebuilding full objects, with zero-copy access and partial reads.
-- **Optimized Runtimes**: Java JIT serializers and generated/static serializers
-  in other runtimes keep hot paths fast and payloads compact.
-- **Language And Platform Support**: Java, Python, C++, Go, Rust,
-  JavaScript/TypeScript, C#, Swift, Dart, Scala, and Kotlin, including GraalVM
-  native image, Android, Dart VM/Flutter/web, and Node.js/browser JavaScript.
+- **高效的跨语言编码（Cross-Language Encoding）**：在多种受支持的语言之间交换载荷（payload），具备紧凑的二进制编码、元数据打包（metadata packing）、schema 演进（schema evolution）、共享/循环引用以及多态运行时类型（polymorphic runtime types）。
+- **领域对象优先（Domain Objects First）**：直接序列化 Java 类、Python dataclass、Go struct、Rust/C++ struct，以及由生成器产出的或带注解的模型类型。当对象身份（identity）很重要时，保留共享与循环引用。
+- **引用感知的 Schema IDL（Reference-Aware Schema IDL）**：在 schema 中直接支持共享与循环引用，同时支持数值、字符串、列表、映射、数组、枚举、struct 与 union。Schema 只需定义一次，即可为各语言生成原生的领域对象，无需向用户代码强行引入包装类型。
+- **行格式随机访问（Row-Format Random Access）**：无需重建整个对象即可读取字段、数组与嵌套值，支持零拷贝（zero-copy）访问与部分读取（partial reads）。
+- **运行时优化（Optimized Runtimes）**：Java 的 JIT 序列化器以及其他运行时中生成式/静态序列化器让热路径（hot path）保持高速、载荷保持紧凑。
+- **语言与平台支持**：Java、Python、C++、Go、Rust、JavaScript/TypeScript、C#、Swift、Dart、Scala 与 Kotlin，覆盖 GraalVM 原生镜像、Android、Dart VM/Flutter/Web、以及 Node.js/浏览器 JavaScript。
 
-## Performance
+## 性能
 
-Benchmarks show Fory delivering higher throughput and smaller serialized
-payloads than common serialization frameworks on representative workloads. Java
-has the broadest comparison set; the other charts show runtime-specific results
-across supported languages.
+基准测试显示，在代表性的工作负载（workload）上，Fory 相比常见序列化框架具有更高的吞吐量（throughput）和更小的序列化载荷。Java 的对比集最为完整；其他图表展示了各受支持语言在其特定运行时上的结果。
 
-**Java** [Benchmarks](docs/benchmarks/java)
+**Java** [基准测试](docs/benchmarks/java)
 
-In Java serialization benchmarks, Fory reaches up to **170x** the throughput of
-JDK serialization on selected workloads.
+在 Java 序列化基准测试中，Fory 在特定工作负载上可达到 JDK 序列化吞吐量的 **170 倍**。
 
 <p align="center">
 <img src="docs/benchmarks/java/java_repo_serialization_throughput.png" width="95%" alt="Java serialization throughput">
@@ -66,52 +47,52 @@ JDK serialization on selected workloads.
 <img src="docs/benchmarks/java/throughput.png" width="95%" alt="Java xlang throughput">
 </p>
 
-**Python** [Benchmarks](benchmarks/python)
+**Python** [基准测试](benchmarks/python)
 
 <p align="center">
 <img src="docs/benchmarks/python/throughput.png" width="95%" alt="Python serialization throughput">
 </p>
 
-**Rust** [Benchmarks](benchmarks/rust)
+**Rust** [基准测试](benchmarks/rust)
 
 <p align="center">
 <img src="docs/benchmarks/rust/throughput.png" width="95%" alt="Rust serialization throughput">
 </p>
 
 <details>
-<summary><strong>Benchmarks for <a href="benchmarks/cpp">C++</a>, <a href="benchmarks/go">Go</a>, <a href="docs/benchmarks/javascript">JavaScript/TypeScript</a>, <a href="docs/benchmarks/csharp">C#</a>, <a href="docs/benchmarks/swift">Swift</a>, and <a href="docs/benchmarks/dart">Dart</a></strong></summary>
+<summary><strong><a href="benchmarks/cpp">C++</a>、<a href="benchmarks/go">Go</a>、<a href="docs/benchmarks/javascript">JavaScript/TypeScript</a>、<a href="docs/benchmarks/csharp">C#</a>、<a href="docs/benchmarks/swift">Swift</a> 以及 <a href="docs/benchmarks/dart">Dart</a> 的基准测试</strong></summary>
 
-**C++** [Benchmarks](benchmarks/cpp)
+**C++** [基准测试](benchmarks/cpp)
 
 <p align="center">
 <img src="docs/benchmarks/cpp/throughput.png" width="95%" alt="C++ serialization throughput">
 </p>
 
-**Go** [Benchmarks](benchmarks/go)
+**Go** [基准测试](benchmarks/go)
 
 <p align="center">
 <img src="docs/benchmarks/go/throughput.png" width="95%" alt="Go serialization throughput">
 </p>
 
-**JavaScript/TypeScript** [Benchmarks](docs/benchmarks/javascript)
+**JavaScript/TypeScript** [基准测试](docs/benchmarks/javascript)
 
 <p align="center">
 <img src="docs/benchmarks/javascript/throughput.png" width="95%" alt="JavaScript serialization throughput">
 </p>
 
-**C#** [Benchmarks](docs/benchmarks/csharp)
+**C#** [基准测试](docs/benchmarks/csharp)
 
 <p align="center">
 <img src="docs/benchmarks/csharp/throughput.png" width="95%" alt="C# serialization throughput">
 </p>
 
-**Swift** [Benchmarks](docs/benchmarks/swift)
+**Swift** [基准测试](docs/benchmarks/swift)
 
 <p align="center">
 <img src="docs/benchmarks/swift/throughput.png" width="95%" alt="Swift serialization throughput">
 </p>
 
-**Dart** [Benchmarks](docs/benchmarks/dart)
+**Dart** [基准测试](docs/benchmarks/dart)
 
 <p align="center">
 <img src="docs/benchmarks/dart/throughput.png" width="95%" alt="Dart serialization throughput">
@@ -119,14 +100,13 @@ JDK serialization on selected workloads.
 
 </details>
 
-## Installation
+## 安装
 
-Pick the runtime you use and run the package-manager command, or paste the
-dependency block into your build file.
+选择你使用的运行时，运行对应的包管理器命令，或将依赖块粘贴到你的构建文件中。
 
 **Java**
 
-Maven:
+Maven：
 
 ```xml
 <dependency>
@@ -136,7 +116,7 @@ Maven:
 </dependency>
 ```
 
-Gradle:
+Gradle：
 
 ```gradle
 implementation "org.apache.fory:fory-core:1.0.0"
@@ -144,7 +124,7 @@ implementation "org.apache.fory:fory-core:1.0.0"
 
 **Scala**
 
-sbt:
+sbt：
 
 ```scala
 libraryDependencies += "org.apache.fory" %% "fory-scala" % "1.0.0"
@@ -152,13 +132,13 @@ libraryDependencies += "org.apache.fory" %% "fory-scala" % "1.0.0"
 
 **Kotlin**
 
-Gradle:
+Gradle：
 
 ```kotlin
 implementation("org.apache.fory:fory-kotlin:1.0.0")
 ```
 
-Maven:
+Maven：
 
 ```xml
 <dependency>
@@ -174,7 +154,7 @@ Maven:
 pip install pyfory
 ```
 
-For row-format support:
+如需启用行格式（row-format）支持：
 
 ```bash
 pip install "pyfory[format]"
@@ -182,7 +162,7 @@ pip install "pyfory[format]"
 
 **Rust**
 
-`Cargo.toml`:
+`Cargo.toml`：
 
 ```toml
 [dependencies]
@@ -191,7 +171,7 @@ fory = "1.0.0"
 
 **C++**
 
-CMake:
+CMake：
 
 ```cmake
 include(FetchContent)
@@ -205,7 +185,7 @@ FetchContent_MakeAvailable(fory)
 target_link_libraries(my_app PRIVATE fory::serialization)
 ```
 
-Bazel:
+Bazel：
 
 ```bazel
 # MODULE.bazel
@@ -216,11 +196,9 @@ git_override(module_name = "fory", remote = "https://github.com/apache/fory.git"
 deps = ["@fory//cpp/fory/serialization:fory_serialization"]
 ```
 
-When building C++ with MSVC, enable the conforming preprocessor option
-`/Zc:preprocessor`; see the C++ installation guide for setup details.
+使用 MSVC 构建 C++ 时，请启用符合标准的预处理器选项 `/Zc:preprocessor`；具体设置请参见 C++ 安装指南。
 
-See the [C++ installation guide](https://fory.apache.org/docs/guide/cpp/#installation)
-for complete CMake, Bazel, and source-build details.
+完整的 CMake、Bazel 及源码构建细节，请参见 [C++ 安装指南](https://fory.apache.org/docs/guide/cpp/#installation)。
 
 **Go**
 
@@ -234,7 +212,7 @@ go get github.com/apache/fory/go/fory
 npm install @apache-fory/core
 ```
 
-For the Node.js string fast path:
+如需启用 Node.js 字符串快路径（fast path）：
 
 ```bash
 npm install @apache-fory/core @apache-fory/hps
@@ -255,7 +233,7 @@ dart pub add dev:build_runner
 
 **Swift**
 
-Add Fory to `Package.swift`:
+将 Fory 加入 `Package.swift`：
 
 ```swift
 dependencies: [
@@ -269,54 +247,35 @@ targets: [
 ]
 ```
 
-See the [Swift guide](https://fory.apache.org/docs/guide/swift/) for generated
-serializer setup.
+生成式序列化器（generated serializer）的配置请参见 [Swift 指南](https://fory.apache.org/docs/guide/swift/)。
 
-**Development From Source**
+**从源码开发**
 
-See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+参见 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)。
 
-Snapshots for Java, Scala, and Kotlin are available from
-`https://repository.apache.org/snapshots/` with the matching `-SNAPSHOT` version.
+Java、Scala 与 Kotlin 的快照（snapshot）版本可从 `https://repository.apache.org/snapshots/` 获取，对应的版本号后缀为 `-SNAPSHOT`。
 
-## Choose Serialization Mode
+## 选择序列化模式
 
-| Mode        | Use it when                                                   | Start here                                               |
-| ----------- | ------------------------------------------------------------- | -------------------------------------------------------- |
-| Xlang mode  | Data crosses language boundaries                              | [Cross-language guide](docs/guide/xlang)                 |
-| Native mode | Producer and consumer are in the same language                | Language guide for your runtime                          |
-| Row format  | You need random field access or analytics-style partial reads | [Row format spec](docs/specification/row_format_spec.md) |
+| 模式            | 适用场景                                                  | 起步阅读                                                |
+| --------------- | --------------------------------------------------------- | ------------------------------------------------------- |
+| Xlang 模式      | 数据需要跨语言边界传输                                    | [跨语言指南](docs/guide/xlang)                          |
+| Native 模式     | 生产方与消费方在同一种语言                                | 对应运行时的语言指南                                    |
+| 行格式（Row format） | 需要随机字段访问或分析型的部分读取                    | [行格式规范](docs/specification/row_format_spec.md)     |
 
-For Java, Scala, Kotlin, Python, C++, Go, and Rust, use native mode for
-same-language traffic. It avoids xlang's cross-language type mapping and
-metadata constraints, stays closer to each runtime's native type system, and
-supports broader language-specific object graphs. Use it when both producer and
-consumer are in the same runtime family and you want the native object model
-rather than a portable cross-language schema.
+对于 Java、Scala、Kotlin、Python、C++、Go 与 Rust，同语言流量请使用 native 模式。它避免了 xlang 的跨语言类型映射和元数据约束，更贴近各运行时的原生类型系统，并能支持更广泛的语言专属对象图。当生产方与消费方都在同一运行时家族、且你希望使用原生对象模型而非可移植的跨语言 schema 时，就使用 native 模式。
 
-For Java/JVM-only systems, native mode is the replacement path for JDK
-serialization, Kryo, FST, Hessian, and Java-only Protocol Buffers payloads. For
-Python-only systems, native mode is the replacement path for pickle and
-cloudpickle.
+对于纯 JVM 系统，native 模式是 JDK 序列化、Kryo、FST、Hessian 以及仅在 Java 内使用的 Protocol Buffers 载荷的替代路径。对于纯 Python 系统，native 模式是 pickle 与 cloudpickle 的替代路径。
 
-Compatible mode is Fory's schema-evolution mode. It writes the metadata readers
-and writers need to tolerate schema differences. Xlang mode enables compatible
-mode by default to better handle differences between language type systems.
-Native mode keeps it off by default for smaller payloads and higher throughput.
+Compatible（兼容）模式是 Fory 的 schema 演进模式。它会写入读取方与写入方在 schema 不一致时所需的元数据。Xlang 模式默认启用 compatible 模式，以更好地处理语言类型系统之间的差异；Native 模式默认关闭它，以获得更小的载荷与更高的吞吐量。
 
-Use compatible mode when services deploy independently or when fields may be
-added or deleted over time. Use schema-consistent mode when writer and reader
-schemas deploy together and you want the smallest payloads.
+当服务独立部署、或字段可能随时间增删时，请使用 compatible 模式。当读写两端 schema 同步发布、且你追求最小载荷时，请使用 schema-consistent（schema 一致）模式。
 
-For xlang, all peers must agree on type identity. Name-based registration is
-easier to read in examples. Numeric IDs are smaller and faster, but they require
-coordination across every reader and writer.
+对于 xlang 模式，所有对等端（peer）都必须就类型身份（type identity）达成一致。基于名称（name-based）的注册在示例中可读性更好；数字 ID 更小、更快，但要求所有读写方都协调一致。
 
-## Cross-Language Serialization
+## 跨语言序列化
 
-Xlang mode writes the cross-language Fory wire format. Bytes produced by one
-runtime can be read by another when the runtimes use the same type identity,
-compatible mode setting, and field schema.
+Xlang 模式写入的是跨语言 Fory 线协议（wire format）。当运行时使用相同的类型身份、相同的 compatible 模式设置以及相同的字段 schema 时，一种运行时产生的字节可被另一种运行时读取。
 
 **Java**
 
@@ -487,8 +446,7 @@ Person person = fory.Deserialize<Person>(bytes);
 Console.WriteLine(person.Name);
 ```
 
-C# always writes the xlang frame header, so there is no separate xlang builder
-flag.
+C# 始终写入 xlang 帧头（frame header），因此没有单独的 xlang builder 开关。
 
 **Dart**
 
@@ -524,8 +482,7 @@ void main() {
 }
 ```
 
-Dart uses the xlang wire format directly. Generate the companion file before
-running:
+Dart 直接使用 xlang 线协议。运行前请先生成配套文件：
 
 ```bash
 dart run build_runner build --delete-conflicting-outputs
@@ -582,25 +539,15 @@ fun main() {
 }
 ```
 
-For shared/circular references, polymorphism, numeric IDs versus names, and
-type-mapping rules, see the [cross-language guide](docs/guide/xlang) and
-[type mapping specification](docs/specification/xlang_type_mapping.md).
+关于共享/循环引用、多态、数字 ID 与名称的取舍、以及类型映射规则，请参见[跨语言指南](docs/guide/xlang)与[类型映射规范](docs/specification/xlang_type_mapping.md)。
 
-## Native Serialization
+## 原生序列化（Native Serialization）
 
-Use native mode when the writer and reader are in the same language. It is
-optimized for each runtime's native type system and can cover language-specific
-types, object graphs, and framework-replacement cases that xlang mode keeps out
-of the portable wire format. The languages below expose an explicit
-`xlang=false` or native-mode setting; runtimes without that switch stay on their
-documented default path.
+当写入方与读取方位于同一种语言时，请使用 native 模式。它针对各运行时的原生类型系统做了优化，可覆盖语言专属类型、对象图，以及那些 xlang 模式因可移植线协议约束而不能涵盖的框架替代场景。下文列出的语言提供了显式的 `xlang=false` 或 native 模式开关；未提供该开关的运行时仍走其文档所规定的默认路径。
 
-Choose Java native mode for Java/JVM-only replacements of JDK serialization,
-Kryo, FST, Hessian, or Java-only Protocol Buffers payloads. Choose Python native
-mode when replacing pickle or cloudpickle for Python-only payloads.
+在 Java 端，对 JDK 序列化、Kryo、FST、Hessian 或仅在 Java 内使用的 Protocol Buffers 载荷做替换时，请选择 Java native 模式。在 Python 端，替换仅在 Python 内使用的 pickle 或 cloudpickle 载荷时，请选择 Python native 模式。
 
-Keep class/type registration enabled for untrusted input. See the language guides
-for runtime-specific security and compatibility settings.
+对于不受信任的输入，请保持启用类/类型注册（class/type registration）。运行时专属的安全与兼容设置请参见各语言指南。
 
 **Java**
 
@@ -609,35 +556,35 @@ Fory fory = Fory.builder()
     .withXlang(false)
     .requireClassRegistration(true)
     .build();
-// Register, serialize, and deserialize as in the xlang example above.
+// 注册、序列化与反序列化的写法同上面的 xlang 示例。
 ```
 
 **Python**
 
 ```python
 fory = pyfory.Fory(xlang=False, ref=True)
-# Register, serialize, and deserialize as in the xlang example above.
+# 注册、序列化与反序列化的写法同上面的 xlang 示例。
 ```
 
 **Go**
 
 ```go
 f := fory.New(fory.WithXlang(false))
-// Register, serialize, and deserialize as in the xlang example above.
+// 注册、序列化与反序列化的写法同上面的 xlang 示例。
 ```
 
 **Rust**
 
 ```rust
 let mut fory = Fory::builder().xlang(false).build();
-// Register, serialize, and deserialize as in the xlang example above.
+// 注册、序列化与反序列化的写法同上面的 xlang 示例。
 ```
 
 **C++**
 
 ```cpp
 auto fory = Fory::builder().xlang(false).build();
-// Register, serialize, and deserialize as in the xlang example above.
+// 注册、序列化与反序列化的写法同上面的 xlang 示例。
 ```
 
 **Scala**
@@ -649,7 +596,7 @@ val fory = ForyScala.builder()
   .withXlang(false)
   .requireClassRegistration(true)
   .build()
-// Register, serialize, and deserialize as in the xlang example above.
+// 注册、序列化与反序列化的写法同上面的 xlang 示例。
 ```
 
 **Kotlin**
@@ -661,16 +608,12 @@ val fory = ForyKotlin.builder()
     .withXlang(false)
     .requireClassRegistration(true)
     .build()
-// Register, serialize, and deserialize as in the xlang example above.
+// 注册、序列化与反序列化的写法同上面的 xlang 示例。
 ```
 
 ## Schema IDL
 
-Fory IDL is Fory's schema language for shared data models. It supports
-references, nullable fields, lists, maps, arrays, enums, messages, and unions,
-and generates native data structures for Java, Python, C++, Go, Rust,
-JavaScript/TypeScript, C#, Swift, Dart, Scala, and Kotlin. Use it when multiple
-languages need one shared contract.
+Fory IDL 是 Fory 用于共享数据模型的 schema 语言。它支持引用、可空字段、列表、映射、数组、枚举、消息（message）与 union，能为 Java、Python、C++、Go、Rust、JavaScript/TypeScript、C#、Swift、Dart、Scala 与 Kotlin 生成原生数据结构。当多种语言需要共享同一份契约时使用它。
 
 ```protobuf
 package tree;
@@ -684,13 +627,11 @@ message TreeNode {
 }
 ```
 
-See the [Fory IDL and compiler guide](https://fory.apache.org/docs/compiler).
+参见 [Fory IDL 与编译器指南](https://fory.apache.org/docs/compiler)。
 
-## Row Format
+## 行格式（Row Format）
 
-Row format is for random access and partial reads. These examples encode an
-object with an integer array field, then read one array element from the binary
-row without rebuilding the object.
+行格式用于随机访问与部分读取。下面的示例将一个带有整型数组字段的对象编码为二进制行，然后在不重建对象的前提下，从该二进制行中读取数组中的某一个元素。
 
 **Python**
 
@@ -741,57 +682,51 @@ ArrayData scores = scoresField.get(row);
 int secondScore = scores.getInt32(1);
 ```
 
-For Java imports, nested structs, arrays/maps, Arrow integration, and partial
-deserialization, see the
-[Java row-format guide](https://fory.apache.org/docs/guide/java/row_format), the
-[Python row-format guide](docs/guide/python/row-format.md), and the
-[row-format specification](docs/specification/row_format_spec.md).
+关于 Java 端的 import、嵌套 struct、数组/映射、Arrow 集成以及部分反序列化（partial deserialization），请参见 [Java 行格式指南](https://fory.apache.org/docs/guide/java/row_format)、[Python 行格式指南](docs/guide/python/row-format.md) 以及[行格式规范](docs/specification/row_format_spec.md)。
 
-## Documentation
+## 文档
 
-**User Guides**
+**用户指南**
 
-| Guide                 | Source                                                                       | Website                                                            |
+| 指南                  | 源文件                                                                       | 网站                                                               |
 | --------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Java                  | [docs/guide/java](docs/guide/java)                                           | [View](https://fory.apache.org/docs/guide/java/)                   |
-| Python                | [docs/guide/python](docs/guide/python)                                       | [View](https://fory.apache.org/docs/guide/python/)                 |
-| Rust                  | [docs/guide/rust](docs/guide/rust)                                           | [View](https://fory.apache.org/docs/guide/rust/)                   |
-| C++                   | [docs/guide/cpp](docs/guide/cpp)                                             | [View](https://fory.apache.org/docs/guide/cpp/)                    |
-| Go                    | [docs/guide/go](docs/guide/go)                                               | [View](https://fory.apache.org/docs/guide/go/)                     |
-| JavaScript/TypeScript | [docs/guide/javascript](docs/guide/javascript)                               | [View](https://fory.apache.org/docs/guide/javascript/)             |
-| C#                    | [docs/guide/csharp](docs/guide/csharp)                                       | [View](https://fory.apache.org/docs/guide/csharp/)                 |
-| Swift                 | [docs/guide/swift](docs/guide/swift)                                         | [View](https://fory.apache.org/docs/guide/swift/)                  |
-| Dart                  | [docs/guide/dart](docs/guide/dart)                                           | [View](https://fory.apache.org/docs/guide/dart/)                   |
-| Scala                 | [docs/guide/scala](docs/guide/scala)                                         | [View](https://fory.apache.org/docs/guide/scala/)                  |
-| Kotlin                | [docs/guide/kotlin](docs/guide/kotlin)                                       | [View](https://fory.apache.org/docs/guide/kotlin/)                 |
-| Cross-language xlang  | [docs/guide/xlang](docs/guide/xlang)                                         | [View](https://fory.apache.org/docs/guide/xlang/)                  |
-| Schema IDL/compiler   | [docs/compiler](docs/compiler)                                               | [View](https://fory.apache.org/docs/compiler/)                     |
-| GraalVM native image  | [docs/guide/java/graalvm-support.md](docs/guide/java/graalvm-support.md)     | [View](https://fory.apache.org/docs/guide/java/graalvm_support)    |
-| Android               | [docs/guide/kotlin/android-support.md](docs/guide/kotlin/android-support.md) | [View](https://fory.apache.org/docs/guide/kotlin/android_support/) |
-| Development           | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)                                   | [View](docs/DEVELOPMENT.md)                                        |
+| Java                  | [docs/guide/java](docs/guide/java)                                           | [查看](https://fory.apache.org/docs/guide/java/)                   |
+| Python                | [docs/guide/python](docs/guide/python)                                       | [查看](https://fory.apache.org/docs/guide/python/)                 |
+| Rust                  | [docs/guide/rust](docs/guide/rust)                                           | [查看](https://fory.apache.org/docs/guide/rust/)                   |
+| C++                   | [docs/guide/cpp](docs/guide/cpp)                                             | [查看](https://fory.apache.org/docs/guide/cpp/)                    |
+| Go                    | [docs/guide/go](docs/guide/go)                                               | [查看](https://fory.apache.org/docs/guide/go/)                     |
+| JavaScript/TypeScript | [docs/guide/javascript](docs/guide/javascript)                               | [查看](https://fory.apache.org/docs/guide/javascript/)             |
+| C#                    | [docs/guide/csharp](docs/guide/csharp)                                       | [查看](https://fory.apache.org/docs/guide/csharp/)                 |
+| Swift                 | [docs/guide/swift](docs/guide/swift)                                         | [查看](https://fory.apache.org/docs/guide/swift/)                  |
+| Dart                  | [docs/guide/dart](docs/guide/dart)                                           | [查看](https://fory.apache.org/docs/guide/dart/)                   |
+| Scala                 | [docs/guide/scala](docs/guide/scala)                                         | [查看](https://fory.apache.org/docs/guide/scala/)                  |
+| Kotlin                | [docs/guide/kotlin](docs/guide/kotlin)                                       | [查看](https://fory.apache.org/docs/guide/kotlin/)                 |
+| 跨语言 xlang          | [docs/guide/xlang](docs/guide/xlang)                                         | [查看](https://fory.apache.org/docs/guide/xlang/)                  |
+| Schema IDL/编译器     | [docs/compiler](docs/compiler)                                               | [查看](https://fory.apache.org/docs/compiler/)                     |
+| GraalVM 原生镜像      | [docs/guide/java/graalvm-support.md](docs/guide/java/graalvm-support.md)     | [查看](https://fory.apache.org/docs/guide/java/graalvm_support)    |
+| Android               | [docs/guide/kotlin/android-support.md](docs/guide/kotlin/android-support.md) | [查看](https://fory.apache.org/docs/guide/kotlin/android_support/) |
+| 开发                  | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)                                   | [查看](docs/DEVELOPMENT.md)                                        |
 
-**Specifications**
+**规范**
 
-| Specification          | Source                                                                        | Website                                                                     |
+| 规范                   | 源文件                                                                        | 网站                                                                        |
 | ---------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Xlang serialization    | [xlang_serialization_spec.md](docs/specification/xlang_serialization_spec.md) | [View](https://fory.apache.org/docs/specification/xlang_serialization_spec) |
-| Java serialization     | [java_serialization_spec.md](docs/specification/java_serialization_spec.md)   | [View](https://fory.apache.org/docs/specification/java_serialization_spec)  |
-| Row format             | [row_format_spec.md](docs/specification/row_format_spec.md)                   | [View](https://fory.apache.org/docs/specification/row_format_spec)          |
-| Cross-language mapping | [xlang_type_mapping.md](docs/specification/xlang_type_mapping.md)             | [View](https://fory.apache.org/docs/specification/xlang_type_mapping)       |
+| Xlang 序列化           | [xlang_serialization_spec.md](docs/specification/xlang_serialization_spec.md) | [查看](https://fory.apache.org/docs/specification/xlang_serialization_spec) |
+| Java 序列化            | [java_serialization_spec.md](docs/specification/java_serialization_spec.md)   | [查看](https://fory.apache.org/docs/specification/java_serialization_spec)  |
+| 行格式                 | [row_format_spec.md](docs/specification/row_format_spec.md)                   | [查看](https://fory.apache.org/docs/specification/row_format_spec)          |
+| 跨语言类型映射         | [xlang_type_mapping.md](docs/specification/xlang_type_mapping.md)             | [查看](https://fory.apache.org/docs/specification/xlang_type_mapping)       |
 
-## Community
+## 社区
 
-- [Slack workspace](https://join.slack.com/t/fory-project/shared_invite/zt-36g0qouzm-kcQSvV_dtfbtBKHRwT5gsw)
-- [@ApacheFory on X](https://x.com/ApacheFory)
+- [Slack 工作空间](https://join.slack.com/t/fory-project/shared_invite/zt-36g0qouzm-kcQSvV_dtfbtBKHRwT5gsw)
+- [X 上的 @ApacheFory](https://x.com/ApacheFory)
 - [GitHub issues](https://github.com/apache/fory/issues)
-- Apache Fory mailing lists for development discussion
+- 用于开发讨论的 Apache Fory 邮件列表
 
-## Contributing
+## 贡献
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) and
-[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) before sending pull requests. Bug
-reports, docs fixes, tests, benchmarks, and runtime improvements are welcome.
+提交 pull request 之前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md) 与 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)。欢迎提交 Bug 报告、文档修复、测试、基准测试以及运行时改进。
 
-## License
+## 许可证
 
-Apache Fory™ is licensed under the [Apache License 2.0](LICENSE).
+Apache Fory™ 基于 [Apache License 2.0](LICENSE) 授权。
